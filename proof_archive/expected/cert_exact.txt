@@ -1,0 +1,10 @@
+108 d^2 histogram: [(108, 42), (216, 9), (288, 6), (300, 3), (324, 15), (396, 12), (432, 3), (588, 6), (684, 6), (768, 3)]
+histogram matches Table A1: True
+all 15 cyclic edges have 108 d^2 = 108: True
+minimum 108 d^2 over all pairs (non-overlap): 108
+nonadjacent projected pairs examined: 90
+parallel nonadjacent pairs: 3
+crossings (i, j, s, t, dZ): [(0, 7, 1/2, 3/10, -27/10), (2, 10, 3/10, 1/2, 27/10), (5, 12, 1/2, 3/10, -27/10)]
+exactly 3 crossings with the stated rational parameters: True
+under edges are 0, 5, 10 (each under i+7 mod 15): True
+CERT_EXACT: PASS

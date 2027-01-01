@@ -1,0 +1,4 @@
+float histogram matches Table A1: True [(108, 42), (216, 9), (288, 6), (300, 3), (324, 15), (396, 12), (432, 3), (588, 6), (684, 6), (768, 3)]
+all cyclic edges unit length: True
+knot determinant over 20 random projections: {3} (trefoil = 3)
+CERT_FLOAT: PASS

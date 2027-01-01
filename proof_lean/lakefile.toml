@@ -1,0 +1,13 @@
+name = "proof_lean"
+version = "0.1.0"
+defaultTargets = ["proof_lean"]
+
+[[lean_lib]]
+name = "ProofLean"
+
+[[lean_exe]]
+name = "proof_lean"
+root = "Main"
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"

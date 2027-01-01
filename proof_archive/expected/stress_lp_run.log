@@ -1,0 +1,5 @@
+control: 0.619 of Gaussian hexagons have all six slacks > 0 (paper: about 61%)
+hill climb over 120 knotted starts x 300 steps:
+  sup of min slack = -2.897e-04  (median -2.533e-03, 90th pct -7.716e-04)
+no knotted hexagon with positive minimum slack found: True
+STRESS_LP: PASS

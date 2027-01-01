@@ -1,0 +1,1072 @@
+% Thirteen Pearls Are Necessary for a Nontrivial Knot
+% Preprint source; self-contained article class.
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.markings,arrows.meta,calc}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+
+\tikzset{
+  fillv/.style={circle,fill=black,inner sep=1.6pt},
+  hollow/.style={circle,draw=black,fill=white,inner sep=1.6pt},
+  midp/.style={rectangle,fill=black,inner sep=1.2pt},
+}
+
+\title{Thirteen Pearls Are Necessary for a Nontrivial Knot}
+\author{%
+% AUTHOR BLOCK: to be completed from the author's submission records
+% before the manuscript is posted or submitted.
+\textit{[author names and affiliations to be inserted]}%
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A \emph{pearl necklace} is a cyclic sequence of congruent closed balls in $\R^3$ with pairwise disjoint interiors, consecutive balls being tangent; its \emph{string} is the polygon through the centers.
+We prove that the string of every necklace with at most twelve pearls is unknotted, even when nonconsecutive balls touch.
+Consequently the pearl number of every nontrivial knot is at least thirteen; for the trefoil $3_1$ this improves the previous unconditional lower bound of eleven due to Maehara, giving $13\le p(3_1)\le 15$ and advancing Problem~1.73 of the Kirby problem list.
+The proof reduces a smallest counterexample to six ordered centers forming a possibly singular limit of embedded knotted hexagons.
+Each limiting edge admits a sphere through its endpoints containing no vertex in its open interior, with both flanking vertices strictly outside.
+Our main new tool is an empty-sphere obstruction for such singular limits: jointly normalizing three signed affine dependencies forces all three pairs of opposite edges of the limit to cross, which the geometry of necklaces forbids.
+\end{abstract}
+
+\noindent\textbf{Keywords:} pearl number, polygonal knots, sphere packings, trefoil, affine dependence, empty spheres.\\
+\noindent\textbf{MSC 2020:} 57K10 (primary), 52C99, 57M25.
+
+\section{Introduction}\label{sec:intro}
+
+How many identical spherical beads must be strung on a closed necklace before the string can hold a knot?
+The question is physical in origin---a chain of hard spheres is the shortest-scale model of a self-avoiding polymer---and it sits at the junction of sphere-packing geometry and the theory of geometric representations of knots.
+
+\subsection{Pearl necklaces and the state of the art}
+
+\begin{definition}[Pearl necklace]\label{def:necklace}
+A \emph{pearl necklace} of size $n\ge 3$ is a cyclically ordered family of congruent closed balls in $\R^3$ with pairwise disjoint interiors, consecutive balls being tangent.
+Additional tangencies between nonconsecutive balls are permitted.
+After normalization of the common diameter to one, the centers $x_0,\dots,x_{n-1}$ satisfy
+\begin{equation}\label{eq:necklace}
+\lVert x_{i+1}-x_i\rVert=1,\qquad
+\lVert x_i-x_j\rVert\ge 1\quad(i\ne j),
+\end{equation}
+with indices taken cyclically.
+The \emph{string} of the necklace is the closed polygon joining successive centers.
+The \emph{pearl number} $p(K)$ of a knot type $K$ is the smallest $n$ for which some necklace of size $n$ has string of type $K$.
+\end{definition}
+
+The requirement $n\ge3$ matters: two tangent balls satisfy \eqref{eq:necklace} while their ``string'' traverses a segment twice, which is not a polygonal knot; the convention excludes this, and every statement below is made under it (see also Lemma~\ref{lem:earsep}).
+
+Three quantities should not be confused.
+The \emph{stick number} $s(K)$ is the minimum number of edges of a polygonal realization; the pearl number imposes, in addition, the hard-sphere condition \eqref{eq:necklace} on unit edges; the \emph{ball number} allows unequal radii and behaves differently.
+Maehara~\cite{M06} proved the general inequality $p(K)\ge 2s(K)-1$ for every nontrivial $K$, which for the trefoil---the unique nontrivial knot with $s(K)=6$ \cite{C01,HJ07}---gives $p(3_1)\ge11$.
+
+The problem we attack is the trefoil specifically, where the gap has been widest.
+Table~\ref{tab:history} summarizes the history.
+
+\begin{table}[t]
+\centering
+\caption{The trefoil pearl number: known bounds and the present result.}
+\label{tab:history}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Result & Qualification\\
+\midrule
+Maehara--Oshiro 1999 \cite{MO99} & $p(3_1)\le15$ & explicit construction (Thm.~3)\\
+Maehara--Oshiro 2000 \cite{MO00} & $p(K)\ge10$ & every nontrivial knot\\
+same work \cite{MO00} & $p(3_1)\ge12$ & conditional: minimum $U_{MD}$ energy of\\
+ & & polygonal trefoils exceeding $73$\\
+Maehara 2006 \cite{M06} & $p(K)\ge 2s(K)-1$ & every nontrivial knot\\
+Maehara 2007 \cite{M07}, Thm.~8 & $11\le p(3_1)\le15$ & unconditional, geometric\\
+Klotz 2026 \cite{K26} & no $14$-pearl trefoil found & numerical; best candidate has normalized\\
+ & & minimum nonneighbor distance\\
+ & & $0.9928956933<1$\\
+Schoen 2026 \cite{Sch26} & $p(K)\ge14$ (proposed) & concurrent, 31 Dec 2026; quadrisecant\\
+ & & argument, machine-checked in part,\\
+ & & not yet independently verified\\
+\textbf{present work} & $\mathbf{13\le p(3_1)\le15}$ & \textbf{unconditional, geometric}\\
+ & $\mathbf{p(K)\ge13}$ & \textbf{every nontrivial knot}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fifteen-pearls problem appears as Problem~1.73 of the Kirby problem list \cite{BKR26}:
+\begin{quote}\small
+\emph{Problem 1.73 (The 15 pearls conjecture). Is the pearl number of the trefoil equal to 15?}
+\end{quote}
+The problem is due to J.~Cantarella, and the remark following it in \cite{BKR26} records the lower bound eleven of \cite{M07}.
+
+A word about the benchmark is warranted, because the secondary literature describes it imprecisely.
+Theorem~8 of \cite{M07}, p.~314, reads verbatim:
+\begin{quote}\small
+\emph{Theorem 8.\quad $11 \le p(\mathrm{TF}) \le 15$.}
+\end{quote}
+Here $\mathrm{TF}$ denotes the trefoil, and the proof is purely geometric---alternating shortcuts, protected short cycles, and cross-tangencies---with no energy hypothesis.
+The energy condition belongs to the earlier paper \cite{MO00}, whose conditional bound is twelve, not eleven; a recent numerical study \cite{K26} conflates the two.
+Since Maehara's inequality $p(K)\ge2s(K)-1$ \cite{M06} together with $s(K)\ge7$ for every nontrivial $K\ne3_1$ \cite{HJ07} already yields $p(K)\ge13$ away from the trefoil, the trefoil is exactly where the frontier lies, and it is the case our method settles.
+
+\subsection{Main results}
+
+\begin{theorem}[main theorem]\label{thm:main}
+Every pearl necklace with at most twelve pearls has unknotted string.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+For every nontrivial knot $K$,
+\[
+p(K)\ge13.
+\]
+In particular,
+\[
+13\le p(3_1)\le15,
+\]
+the upper bound being the fifteen-pearl construction of \cite{MO99}.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:main} contains a second, more general statement which we regard as the paper's main technical contribution and which is independent of necklaces; we state it precisely as Theorem~\ref{thm:empty} in Section~\ref{sec:empty}.
+Roughly: if six ordered points form a limit of embedded knotted hexagons, and each edge admits a \emph{witness sphere}---a sphere through the edge endpoints containing no vertex of the configuration in its open interior, with the two vertices flanking the edge strictly outside---then all three pairs of opposite edges of the six-point configuration cross in their relative interiors.
+Witness spheres are weak hypotheses: spheres may carry additional vertices on their boundary, and the limiting configuration may itself be degenerate.
+The obstruction is sharp: Appendix~\ref{app:stress} exhibits a knotted hexagon, cospherical in fact, all of whose edges admit weakly empty spheres, yet whose three crossings are \emph{not} in opposite pairs---so the strict flanking condition cannot be dropped.
+
+\subsection{Proof strategy}
+
+Suppose a nontrivial necklace exists with $6\le n\le12$ pearls and is minimal among all nontrivial necklaces.
+Two classical facts do most of the work.
+First, ears (the triangles spanned by three consecutive centers) cannot be pierced by vertex-disjoint unit edges, and two vertex-disjoint intersecting ears force four cross-tangencies and a unit chord spanning a short arc, which minimality excludes for arcs of two through four steps (Lemma~\ref{lem:shortchord}).
+Hence below twelve pearls no two vertex-disjoint ears meet at all, and at twelve only opposite ears can (Proposition~\ref{prop:conflict}).
+Second, at twelve pearls a turning argument for the midpoints of opposite centers (Lemma~\ref{lem:parity}) shows that one parity of ears contains at most two intersecting opposite pairs.
+
+Deleting suitable apexes then leaves six retained centers whose successive gaps are one or two original steps, and the deletions can be arranged---this is the delicate perturbation argument of Lemma~\ref{lem:limit}---so that the retained six points are a limit of embedded knotted hexagons, while not all three pairs of opposite retained edges cross.
+Every retained edge carries a witness sphere: a diameter sphere for a one-step edge, and the unit sphere about the omitted apex for a two-step edge (Proposition~\ref{prop:witness}).
+Theorem~\ref{thm:empty} then forces all three opposite pairs to cross---the contradiction.
+
+The heart of the paper is making this work at the singular limit.
+The hexagons approximating the retained six points need not satisfy any metric inequality, and their limit may self-intersect.
+What survives to the limit is knot type (an isotopy invariant stable under small perturbation) and the combinatorics of signed affine dependences.
+Theorem~\ref{thm:empty} extracts geometry from the dependences by a joint normalization: three Radon partitions of the six points, forced by knotting, are paired with the squared powers of the witness spheres; nonnegativity of each pairing and vanishing of their sum force every dependence row to survive the limit, and the surviving supports are exactly crossing patterns of the three opposite edge pairs.
+The metric content of the necklace enters only through the weak empty-sphere inequalities, which are imposed on the original, unperturbed centers.
+
+\subsection{Related work}
+
+The fifteen-pearl construction is due to Maehara and Oshiro \cite{MO99}; Appendix~\ref{app:upper} reproduces it with an exact rational certificate.
+Alternating shortcuts and cross-tangencies originate in Maehara's work \cite{M06,M07}, and our Lemma~\ref{lem:earsep} is a quantitative variant of his cross-tangency argument.
+Six-vertex obstructions for knots have a substantial literature: Calvo \cite{C01} classified embedded hexagons through piercing data, Huh and Jeon \cite{HJ07} determined which knots occur in linear embeddings of $K_6$, and Si, Ren, Lei and Gu \cite{SRG17} proved that no six-vertex tetrahedralization contains a knotted cycle; related piercing conditions appear in recent work of Geisz, Peterson and Shonkwiler \cite{GPS26}.
+Those results concern configurations in convex position or inside a common triangulation.
+Our contribution is orthogonal: we control the \emph{dependence coefficients} themselves through singular limits, under inequalities weak enough to hold at degenerate limits of necklaces.
+In the language of oriented matroids, the piercing pattern we force is classical (a Radon-type argument also visible in \cite{C01,HJ07,RA99}); what is new is the passage through possibly vanishing dependence rows, which is exactly where the strong hypotheses of the earlier six-vertex results fail.
+
+We have searched the mathematical literature and preprint servers, including work posted through 31 December 2026, and found no improvement of either trefoil bound beyond \cite{M07}; we claim priority only provisionally.
+
+\section{Geometric preliminaries}\label{sec:prelim}
+
+Throughout, indices are cyclic, and $\lVert\cdot\rVert$ is the Euclidean norm.
+For indices in a necklace of size $n$ we write
+\[
+d_n(i,j)=\min\{\,|i-j|,\;n-|i-j|\,\}\in\{1,\dots,\lfloor n/2\rfloor\}
+\]
+for the \emph{cyclic separation}.
+
+\subsection{Polygonal modifications}
+
+We use two standard operations.
+
+\emph{Triangle moves.}
+Two consecutive edges $x_{i-1}x_i$ and $x_ix_{i+1}$ of a polygonal knot may be replaced by the chord $x_{i-1}x_{i+1}$ whenever the triangle $x_{i-1}x_ix_{i+1}$ meets the rest of the polygon only at its endpoints: sliding across the triangle is an ambient isotopy, so the knot type is preserved.
+
+\emph{Local stability.}
+Sufficiently small perturbations of the vertices of a polygonal knot preserve its knot type.
+Indeed, fix a large closed \emph{polyhedral} ball $B$ containing the perturbed vertices in its interior, and triangulate $B$ with the polygon as a subcomplex, subdividing polygon edges where necessary.
+Extend the vertex displacements to a piecewise linear map $\Phi\colon B\to B$, fixed on $\partial B$, by assigning to each subdivision vertex of an edge the linearly interpolated displacement of that edge, and zero displacement to the remaining vertices.
+It is the displacement $\Delta=\Phi-\operatorname{id}$, not $\Phi$ itself, that is small: for displacements small enough relative to the triangulation, $\Delta$ has Lipschitz constant below one, so for every $t\in[0,1]$ and $u\ne v$,
+\[
+\bigl|(1-t)(u-v)+t(\Phi(u)-\Phi(v))\bigr|\ \ge\ \bigl((1-t)-t\operatorname{Lip}(\Delta)\bigr)|u-v|\ >\ 0 ,
+\]
+and the interpolation $(1-t)\operatorname{id}+t\Phi$ is an isotopy of $B$ rel $\partial B$ through embeddings, which extends to an ambient isotopy (Alexander trick).
+
+Consequently we may perturb vertices into \emph{general position}---no three collinear, no four coplanar---whenever the inequalities we care about are weak, or strict with a compactness margin.
+In this paper perturbations serve only to ensure that knot types are defined and that affine dependences have full support; all metric inequalities are ultimately imposed on unperturbed points.
+
+\subsection{Ears and their separation}
+
+\begin{definition}[ear]\label{def:ear}
+For a polygon with vertices $x_i$, the \emph{ear with apex $x_i$} is the triangle
+\[
+T_i=\conv\{x_{i-1},x_i,x_{i+1}\},
+\]
+with \emph{base} $x_{i-1}x_{i+1}$.
+An \emph{intersection between two vertex-disjoint ears} is called a \emph{conflict}.
+\end{definition}
+
+\begin{lemma}[five vertices cannot knot]\label{lem:five}
+Every polygonal knot with at most five vertices is trivial.
+\end{lemma}
+
+\begin{proof}
+Perturb into general position.
+Five points in $\R^3$ in general position have, up to scaling, a unique affine dependence, and a segment piercing a triangle spanned by vertices of the complement realizes the Radon partition of that dependence: the pierced triangle carries one sign, the piercing segment the other.
+For an ear of a pentagon, say $T_i=\conv\{x_{i-1},x_i,x_{i+1}\}$, the only vertex-disjoint edge able to pierce it joins the two remaining vertices.
+Distinct ears determine distinct partitions of the five indices, and a single affine dependence supports a single partition, so at most one ear of the pentagon is pierced.
+An unpierced ear admits a triangle move, reducing to a quadrilateral.
+For a quadrilateral in general position the four vertices are affinely independent, so the ear $\conv\{x_{i-1},x_i,x_{i+1}\}$ and the opposite edge $[x_{i+2},x_{i+3}]$, whose vertex sets are disjoint, cannot meet: an intersection would be an affine dependence.
+Both reductions reach a triangle, which is unknotted.
+\end{proof}
+
+The next lemma is the quantitative core of the geometry of necklace ears.
+For a point $z$ in the intersection of two convex sets $A,B$, write $X,Y$ for random points of $A,B$ distributed according to \emph{fixed convex representations} of $z$ as combinations of the respective vertex tuples, and set
+\[
+V=\mathbb E\lVert X-z\rVert^2,\qquad W=\mathbb E\lVert Y-z\rVert^2 .
+\]
+(On a degenerate simplex the representation of $z$ need not be unique; every identity below holds for an arbitrary fixed choice, and in part (ii) the vanishing of an apex weight holds for every choice.)
+
+\begin{lemma}[ear separation and cross-tangencies]\label{lem:earsep}
+In a necklace:
+\begin{enumerate}
+\item[(i)] no ear meets any vertex-disjoint unit edge;
+\item[(ii)] if two vertex-disjoint ears intersect, then their bases cross in their relative interiors, each apex is at unit distance from both endpoints of the opposite base, and the four base endpoints lie on the intersection circle of the two unit spheres about the apexes.
+\end{enumerate}
+Moreover, the string of any necklace of size $n\ge3$ is embedded.
+\end{lemma}
+
+\begin{proof}
+(i)\enspace
+Let $T=\conv\{a,a^-,a^+\}$ be an ear with apex $a$, and let $E=[b^-,b^+]$ be a vertex-disjoint unit edge, meeting $T$ at $z$.
+Let $\beta$ be the barycentric weight of $a$ in the representation of $z$ on $T$.
+
+Take $X$ and $Y$ independent, as above.
+Every vertex of $T$ is distinct from both endpoints of $E$, so every pair (vertex of $T$, endpoint of $E$) is at distance at least one; independence gives
+\begin{equation}\label{eq:VW}
+V+W=\mathbb E\lVert X-Y\rVert^2\ \ge\ 1 .
+\end{equation}
+On the other hand, by the bias--variance identity applied to the apex $a$, whose distances to the vertices of $T$ are $0,1,1$,
+\[
+V+\lVert z-a\rVert^2=\mathbb E\lVert X-a\rVert^2=1-\beta,
+\]
+while, since $a$ is at distance at least one from both endpoints of $E$,
+\[
+W+\lVert z-a\rVert^2=\mathbb E\lVert Y-a\rVert^2\ \ge\ 1 .
+\]
+Subtracting, $W\ge V+\beta\ge V$.
+If $E$ is a unit edge and $t$ is the barycentric weight of $b^-$ in $z$, then $W=t(1-t)\le\frac14$, so $V+W\le2W\le\frac12$, contradicting \eqref{eq:VW}.
+
+(ii)\enspace
+Now let both sets be vertex-disjoint ears, $T=\conv\{a,a^-,a^+\}$ with apex $a$ and $T'=\conv\{b,b^-,b^+\}$ with apex $b$, meeting at $z$.
+The computation of (i) gives $W\ge V+\beta$; exchanging the roles of the ears gives $V\ge W+\epsilon$, where $\epsilon$ is the apex weight of $z$ on $T'$.
+Hence $\beta=\epsilon=0$ and, by \eqref{eq:VW}, $V=W\ge\frac12$.
+
+Both apex weights vanish, so $z$ lies on both bases.
+Neither base degenerates: $V=t(1-t)\lVert a^+-a^-\rVert^2\ge\frac12$ forces both base endpoints to carry positive weight on either side, so $z$ lies in the relative interior of each base and the bases cross at $z$.
+Equality in $\mathbb E\lVert Y-a\rVert^2\ge1$ forces every vertex of $T'$ \emph{that carries positive weight in $Y$} to be at distance exactly one from $a$: since $\epsilon=0$, these are precisely the two base endpoints $b^-,b^+$.
+Symmetrically, $a^-,a^+$ are at distance one from $b$: the four cross-tangencies.
+(The distance $\lVert a-b\rVert$ between the apexes is \emph{not} constrained to be one; only $\lVert a-b\rVert\ge1$ holds, and nothing below uses more.)
+The four base endpoints are thus at distance one from both $a$ and $b$, so they lie on the circle $S(a,1)\cap S(b,1)$, and two chords of a circle that meet in the relative interiors of both cross properly.
+
+\emph{Embedding.}
+Adjacent edges of the string meet only at their common endpoint.
+Vertex-disjoint edges cannot meet: if two unit edges met, the variance estimate of (i) would give $V+W\le\frac12<1$, contradicting \eqref{eq:VW}.
+So for $n\ge3$ the string is an embedded closed polygon.
+\end{proof}
+
+\begin{lemma}[hemisphere criterion]\label{lem:hemisphere}
+Let $w_0,\dots,w_{m-1}$ be points of the unit sphere, joined in this cyclic order by shortest spherical arcs, and suppose the resulting closed spherical polygon has length less than $2\pi$.
+Then all $w_i$ lie in some open hemisphere.
+\end{lemma}
+
+\begin{proof}
+Choose points $u,v$ on the spherical polygon splitting its perimeter into two arcs of equal length, each shorter than $\pi$.
+Every point $w$ of the polygon lies on one of the arcs, so
+\[
+d(u,w)+d(w,v)<\pi,
+\]
+and since cosine is strictly decreasing on $[0,\pi]$ and $0\le d(u,w)<\pi-d(v,w)\le\pi$,
+\[
+(u+v)\cdot w=\cos d(u,w)+\cos d(v,w)>\cos\bigl(\pi-d(v,w)\bigr)+\cos d(v,w)=0 .
+\]
+Thus the open half-space $\{y:(u+v)\cdot y>0\}$ contains the entire polygon.
+\end{proof}
+
+We use two consequences.
+First, if the radial directions from a point $z$ to the vertices of a polygon $P$ lie in an open hemisphere, then $z$ lies outside $\conv P$.
+Second, if vectors $v_0,\dots,v_{m-1}\in\R^3$ satisfy $\sum_j\lambda_j v_j=0$ with all $\lambda_j>0$, then the directions of the $v_j$ lie in no open hemisphere, since a positive combination cannot vanish in an open half-space.
+
+\section{Short chords in a minimal necklace}\label{sec:short}
+
+From now on, fix a necklace of size $6\le n\le12$ whose string is a nontrivial knot, and which is \emph{minimal}: no necklace with fewer pearls has nontrivial string.
+Minimality among all nontrivial necklaces, rather than within one knot type, is what makes the final bound universal.
+
+Set
+\[
+\alpha=\arccos\tfrac13 ,
+\qquad\text{so}\qquad
+\tfrac\pi3<\alpha<\tfrac{2\pi}5,\qquad 5\alpha<2\pi,\qquad 3\alpha>\pi .
+\]
+Numerically $\alpha\approx70.5288^\circ$ and $5\alpha\approx352.6439^\circ$.
+
+\begin{lemma}[no short unit chords]\label{lem:shortchord}
+In the minimal necklace,
+\[
+\lVert x_i-x_j\rVert>1
+\qquad\text{whenever}\qquad
+2\le d_n(i,j)\le4:
+\]
+no chord whose shorter cyclic separation is two, three or four steps has unit length.
+\end{lemma}
+
+Lemma~\ref{lem:shortchord} is applied only in this range of cyclic separations---first in the conflict reduction of Proposition~\ref{prop:conflict}, then in the witness verification of Proposition~\ref{prop:witness}; no claim is made about longer chords.
+
+\begin{proof}
+By Lemma~\ref{lem:five} a nontrivial necklace has at least six pearls.
+Suppose $\lVert x_i-x_j\rVert=1$ with $2\le d_n(i,j)\le4$, and let $A$ be the shorter arc from $x_i$ to $x_j$, consisting of $k$ unit edges with $2\le k\le4$.
+The chord closes $A$ into a cycle $C$ of $k+1\le5$ unit edges.
+We first show that $\conv C$ is protected---no vertex-disjoint edge of the necklace meets it---then replace $A$ by the chord, obtaining a smaller nontrivial necklace.
+
+\emph{Protection.}
+Let $z=(1-t)a+tb$ be a point of a vertex-disjoint unit edge.
+For every vertex $x$ of $C$, both $\lVert a-x\rVert$ and $\lVert b-x\rVert$ are at least one, so
+\begin{equation}\label{eq:protection}
+\lVert z-x\rVert^2=(1-t)\lVert a-x\rVert^2+t\lVert b-x\rVert^2-t(1-t)\ \ge\ \tfrac34 .
+\end{equation}
+For consecutive vertices $x,x'$ of $C$, with $\lVert x'-x\rVert=1$, the cosine rule and \eqref{eq:protection} bound the angle $\theta=\angle xzx'$ by
+\[
+\cos\theta
+=1-\frac{1}{2rs}\bigl(1-(r-s)^2\bigr)\ \ge\ 1-\frac1{2rs}\ \ge\ \frac13,
+\]
+where $r=\lVert z-x\rVert$, $s=\lVert z-x'\rVert\ge\frac{\sqrt3}2$ and $(r-s)^2\ge0$.
+Thus each edge of $C$ subtends at $z$ an angle at most $\alpha$.
+The spherical polygon of radial directions from $z$ to the (at most five) vertices of $C$ therefore has length at most $5\alpha<2\pi$, so by Lemma~\ref{lem:hemisphere} those directions lie in an open hemisphere, and $z$ lies outside $\conv C$.
+
+\emph{Replacement.}
+After a sufficiently small generic perturbation of the vertices (permissible by local stability), delete the interior vertices of $A$, successively: for $k=4$, in the order $x_{i+1},x_{i+3},x_{i+2}$; for $k=3$, the order $x_{i+1},x_{i+2}$; for $k=2$, the single vertex $x_{i+1}$.
+We check each deletion is a triangle move.
+
+An ear deleted at any stage is disjoint from every original vertex-disjoint edge by Lemma~\ref{lem:earsep}(i)---already before perturbation, hence also after a small one, since among finitely many pairs of compact disjoint simplices a positive minimum separation persists.
+In the four-step case the first inserted chord $x_ix_{i+2}$ shares the vertex $x_{i+2}$ with the triangle $x_{i+2}x_{i+3}x_{i+4}$, deleted later; general position (no four coplanar) ensures the chord meets that triangle only at $x_{i+2}$, and likewise whenever an edge shares a vertex with the current deletion triangle.
+The final triangle lies in the protected hull $\conv C$, which no vertex-disjoint exterior edge meets; exterior edges incident to its endpoints meet its plane only at those endpoints, again by general position.
+
+All strict separations persist under sufficiently small perturbation; both the original polygon and the chord-replaced polygon were embedded before perturbation, so local stability transfers the isotopy to the original, unperturbed coordinates.
+The replacement is thus a necklace with $n-k+1<n$ pearls, satisfying \eqref{eq:necklace} at its unperturbed vertices, whose string is isotopic to the original nontrivial knot---contradicting minimality.
+\end{proof}
+
+\begin{proposition}[conflict reduction]\label{prop:conflict}
+In the minimal necklace with $n\le11$, no two vertex-disjoint ears intersect.
+For $n=12$, only opposite ears, $T_i$ and $T_{i+6}$, can intersect.
+\end{proposition}
+
+\begin{proof}
+Let $T_i,T_j$ be a conflict; vertex-disjointness forces $d=d_n(i,j)\ge3$.
+By Lemma~\ref{lem:earsep}(ii), the apex $x_i$ is at unit distance from both base endpoints $x_{j-1}$ and $x_{j+1}$ of the opposite ear.
+Moving from $x_j$ toward $x_i$ along the shorter arc realizes the shorter cyclic separation, so one of the two chords $x_ix_{j-1}$, $x_ix_{j+1}$ has cyclic separation $d-1$; it has unit length, so Lemma~\ref{lem:shortchord} excludes $d-1\in\{2,3,4\}$.
+Hence $d\ge6$, which is impossible for $n\le11$ (where $d\le\lfloor n/2\rfloor\le5$) and forces $d=6$ for $n=12$, i.e., opposite ears.
+\end{proof}
+
+\section{Reduction to six retained vertices}\label{sec:reduction}
+
+\begin{lemma}[midpoint parity obstruction]\label{lem:parity}
+In the minimal necklace with $n=12$, at least one of the two parities of apex indices contains at most two conflicts.
+\end{lemma}
+
+\begin{proof}
+Suppose the contrary: all six opposite pairs $T_i,T_{i+6}$, $i=0,\dots,5$, conflict.
+(Within one parity no other conflict is possible to begin with: by Proposition~\ref{prop:conflict}, the only conflicts at $n=12$ are between opposite ears.)
+Define the midpoints
+\[
+m_i=\frac{x_i+x_{i+6}}2,\qquad i=0,\dots,5 .
+\]
+Fix one conflict, between $T_i$ and $T_{i+6}$, and write $m=m_i$.
+By Lemma~\ref{lem:earsep}(ii) the four base endpoints---$x_{i-1},x_{i+1}$ (base of $T_i$) and $x_{i+5},x_{i+7}$ (base of $T_{i+6}$)---lie on the circle $S(x_i,1)\cap S(x_{i+6},1)$, centered at $m$, of radius
+\[
+r=\sqrt{1-\tfrac14\lVert x_i-x_{i+6}\rVert^2}\ \le\ \frac{\sqrt3}2 .
+\]
+Their mutual distances are at least one, so for each angular gap $g$ between consecutive endpoints on this circle, the chord formula $2r\sin(g/2)\ge1$ with $2r\le\sqrt3$ first gives
+\[
+\alpha\ \le\ g\ \le\ 2\pi-\alpha
+\]
+(since $\sin(g/2)\ge1/\sqrt3$ on $(0,2\pi)$ forces $g\in[\alpha,\,2\pi-\alpha]$), and then, as the four gaps sum to $2\pi$ and each is at least $\alpha$,
+\begin{equation}\label{eq:gaps}
+g\ \le\ 2\pi-3\alpha\ <\ \pi .
+\end{equation}
+The crossing bases are diagonals of the cyclic quadrilateral of the four endpoints, whose circular order alternates between the two bases, say $x_{i-1},x_{i+5},x_{i+1},x_{i+7}$.
+The pairs $\{x_{i-1},x_{i+5}\}$ and $\{x_{i+1},x_{i+7}\}$ are then opposite \emph{sides} of the quadrilateral---and they are precisely the pairs whose midpoints are $m_{i-1}=\frac12(x_{i-1}+x_{i+5})$ and $m_{i+1}=\frac12(x_{i+1}+x_{i+7})$.
+The midpoint of a side of the quadrilateral lies on the ray from $m$ bisecting the corresponding angular gap, at distance $r\cos(g/2)>0$ from $m$ (positive because $g<\pi$): in particular $m_{i\pm1}\ne m$, with well-defined directions.
+Each of the two circular arcs running from the ray of $m_{i-1}$ to the ray of $m_{i+1}$ sweeps one entire gap together with two half-gaps, so both arcs have \emph{angular measure} at least
+\[
+\tfrac\alpha2+\alpha+\tfrac\alpha2=2\alpha
+\]
+(the radius $r$ does not enter: only angles are bounded).
+The angle at $m$ between the two rays is therefore at least $2\alpha$.
+
+Consequently the interior angle of the midpoint hexagon $m_0m_1m_2m_3m_4m_5$ at each vertex $m_i$---between the segments to $m_{i-1}$ and $m_{i+1}$, which lie along the two rays just identified---is at least $2\alpha$, so each exterior angle is at most $\pi-2\alpha$, and the total turning of the closed midpoint hexagon is at most
+\[
+6(\pi-2\alpha)=4.078042913\ldots<2\pi .
+\]
+(The hexagon may self-intersect; only the per-vertex angles are used.)
+Join the successive directed unit edge vectors of the midpoint hexagon by shortest spherical arcs.
+The resulting closed spherical polygon has length equal to the total turning, hence less than $2\pi$, so by Lemma~\ref{lem:hemisphere} it lies in an open hemisphere.
+But the hexagon is closed, so the positive edge-length-weighted sum of its unit edge directions vanishes---impossible inside an open half-space.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \k in {0,...,11}{
+  \pgfmathsetmacro{\ang}{90-30*\k}
+  \node[hollow] (x\k) at (\ang:3.15) {};
+}
+\node[fillv] (x0) at (90:3.15) {};
+\node[fillv] (x2) at (30:3.15) {};
+\node[fillv] (x4) at (-30:3.15) {};
+\node[fillv] (x6) at (-90:3.15) {};
+\node[fillv] (x8) at (-150:3.15) {};
+\node[fillv] (x10) at (150:3.15) {};
+\draw[gray!60] (0,0) circle (3.15);
+\foreach \k in {0,...,11}{
+  \pgfmathsetmacro{\ang}{90-30*\k}
+  \node[font=\scriptsize] at ($(\ang:3.15)+(\ang:0.34)$) {$x_{\k}$};
+}
+\foreach \k in {0,...,5}{
+  \pgfmathsetmacro{\ang}{90-30*\k}
+  \node[midp] (m\k) at (\ang:1.12) {};
+}
+\node[font=\scriptsize] at (90:1.55)  {$m_0$};
+\node[font=\scriptsize] at (60:1.52)  {$m_1$};
+\node[font=\scriptsize] at (30:1.52)  {$m_2$};
+\node[font=\scriptsize] at (0:1.5)    {$m_3$};
+\node[font=\scriptsize] at (-30:1.52) {$m_4$};
+\node[font=\scriptsize] at (-60:1.55) {$m_5$};
+\draw[dashed,thick] (m0)--(m1)--(m2)--(m3)--(m4)--(m5)--(m0);
+% connectors from the four conflict endpoints to the conflict circle
+\draw[very thin] (x0) -- (0.381,1.667);
+\draw[very thin] (x2) -- (1.254,1.163);
+\draw[very thin] (x6) -- (0.463,0.257);
+\draw[very thin] (x8) -- (-0.009,0.529);
+\draw[thin,dash pattern=on 2pt off 2pt] (60:1.12) circle (0.72);
+\end{tikzpicture}
+\caption{Schematic for Lemma~\ref{lem:parity}: the twelve-cycle with one parity of apexes filled.
+The midpoints $m_i=(x_i+x_{i+6})/2$ form the dashed hexagon (drawn exaggerated; in a perfectly regular twelve-cycle they would all coincide).
+At the highlighted conflict $T_1\times T_7$ the four neighboring base endpoints $x_0,x_2,x_6,x_8$ lie on the small dashed circle centered at $m_1$; the pairs $\{x_0,x_6\}$ and $\{x_2,x_8\}$, whose midpoints are $m_0$ and $m_2$, are opposite sides of the cyclic quadrilateral, so the angle at $m_1$ between the segments to $m_0$ and $m_2$ is at least $2\alpha$.}
+\label{fig:parity}
+\end{figure}
+
+\begin{lemma}[six retained vertices as a limit of knotted hexagons]\label{lem:limit}
+Six original vertices of the minimal necklace can be retained, with successive cyclic gaps one or two original steps, such that:
+\begin{enumerate}
+\item[(i)] their ordered polygon is a limit of knotted hexagons in general position, and
+\item[(ii)] the three pairs of opposite edges of the retained hexagon cannot all cross in their relative interiors.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Selection.}
+For $6\le n\le11$, delete $n-6$ pairwise nonconsecutive apexes, leaving six retained vertices with successive gaps one or two.
+For $n=12$, delete the six apexes of the parity furnished by Lemma~\ref{lem:parity}; all retained gaps are then two.
+The ears at the deleted apexes are the \emph{selected ears}, and their bases are edges of the retained hexagon.
+
+\emph{Conflicts among selected ears.}
+For $n\le11$ there are none, by Proposition~\ref{prop:conflict}.
+For $n=12$, at most two opposite pairs of retained edges cross; the corresponding selected ears are the \emph{conflicts}.
+Any two distinct opposite-edge pairs of a hexagon form two vertex-disjoint paths of length two: the pairs $(01,34)$ and $(12,45)$ traverse the paths $0\!-\!1\!-\!2$ and $3\!-\!4\!-\!5$.
+Hence among the retained edges participating in conflicts, each has an endpoint belonging to no other participating edge: a \emph{private} endpoint.
+(With a single conflict there are two participating edges and every endpoint is private; Figure~\ref{fig:conflicts}(left) shows the worst case, two conflicts sharing retained vertices.)
+
+\emph{Separating the conflicts.}
+For each conflicting base, keep one endpoint and both apexes fixed, and displace its other endpoint---taken private in the two-conflict case, arbitrary in the single-conflict case---through a small positive distance along the normal to its conflict circle (the circle of Lemma~\ref{lem:earsep}(ii)) directed toward its own apex.
+The two apexes of a conflict lie on opposite sides of the circle plane.
+After the displacement, the modified triangle lies in its prescribed closed half-space and meets the former circle plane only at its fixed endpoint; the opposing modified triangle lies in the opposite half-space and has a \emph{different} fixed endpoint.
+Consequently the two modified triangles are disjoint.
+The displacements belonging to different conflicts do not interfere, because the moved endpoints are private and both apexes stay fixed.
+There are finitely many pairs of compact simplices that were disjoint before the displacement; their minimum separation is positive and persists under sufficiently small displacements, and the knot type of the original string is preserved.
+Figure~\ref{fig:conflicts}(right) shows the local normal-section picture.
+
+\emph{Shortcutting.}
+Apply a still smaller generic perturbation, then delete the selected apexes successively.
+At every stage, the ear being deleted avoids all vertex-disjoint original edges, by the separation retained from Lemma~\ref{lem:earsep}(i); it avoids the vertex-disjoint bases inserted at earlier stages, by the separation of selected ears just achieved; and an edge sharing a vertex with it meets it only at that vertex, by general position (no four coplanar).
+Every deletion is a triangle move, and the knot type is preserved throughout.
+
+\emph{Passage to the limit.}
+Let both perturbations tend to zero.
+The shortcut hexagons are embedded, in general position, and knotted, and they converge to the ordered polygon on the six retained original vertices.
+This proves (i).
+(The approximating hexagons are \emph{not} claimed to satisfy the necklace inequalities; only their knot type and their affine-dependence combinatorics survive to the limit, and this is all the later argument uses.)
+
+\emph{Excluding three opposite crossings.}
+For $n\le11$, at least one retained edge is an original unit edge; a unit edge cannot meet any vertex-disjoint edge, whether the opposite retained edge is original or an inserted base, by Lemma~\ref{lem:earsep}(i) and the unit-edge case of the embedding argument in Lemma~\ref{lem:earsep}.
+For $n=12$, three internally crossing opposite-edge pairs of the retained hexagon would be three conflicts among the selected ears of the chosen parity, contradicting Lemma~\ref{lem:parity}.
+This proves (ii).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+% left: two conflicts sharing retained vertices
+\begin{scope}[xshift=-5.0cm]
+\node[fillv,label=above:{\small $0^*$}] (a0) at (0,1.5) {};
+\node[hollow,label=above:{\small $1$}] (a1) at (1.5,1.5) {};
+\node[fillv,label=above:{\small $2^*$}] (a2) at (3.0,1.5) {};
+\node[fillv,label=below:{\small $3^*$}] (a3) at (0,-0.5) {};
+\node[hollow,label=below:{\small $4$}] (a4) at (1.5,-0.5) {};
+\node[fillv,label=below:{\small $5^*$}] (a5) at (3.0,-0.5) {};
+\draw[thick] (a0)--(a1)--(a2);
+\draw[thick] (a3)--(a4)--(a5);
+\draw[thin,dashed] (a0)--(a3);
+\draw[thin,dashed] (a1)--(a4);
+\draw[thin,dashed] (a2)--(a5);
+\node[align=left,font=\scriptsize] at (1.5,2.45) {conflict $A$: edges $01\times34$};
+\node[align=left,font=\scriptsize] at (1.5,-1.4) {conflict $B$: edges $12\times45$};
+\node[align=left,font=\scriptsize] at (5.0,0.5) {$\ast$: private};
+\node[align=left,font=\scriptsize] at (5.0,0.1) {endpoint};
+\end{scope}
+% right: normal-section schematic
+\begin{scope}[xshift=2.6cm]
+\draw[thick] (-2.3,0)--(2.3,0);
+\node[font=\scriptsize,fill=white,inner sep=1pt] at (2.62,0.28) {$\pi$};
+\draw[thick] (-0.9,0)--(1.9,0.9)--(-0.7,1.75)--cycle;
+\draw[thick] (0.9,0)--(-1.9,-0.9)--(0.7,-1.75)--cycle;
+\fill (-0.9,0) circle (1.6pt);
+\fill (0.9,0) circle (1.6pt);
+\fill (1.9,0.9) circle (1.6pt);
+\fill (-1.9,-0.9) circle (1.6pt);
+\fill (-0.7,1.75) circle (1.6pt);
+\fill (0.7,-1.75) circle (1.6pt);
+\node[font=\scriptsize] at (0.35,1.4) {$T'$};
+\node[font=\scriptsize] at (-0.35,-1.4) {$T$};
+\node[font=\scriptsize,align=right] at (2.45,1.02) {moved\\endpoint};
+\node[font=\scriptsize,align=left] at (-2.45,-1.02) {moved\\endpoint};
+\draw[-{Latex[length=5pt]},thin] (2.05,1.05)--(2.05,1.45);
+\node[font=\scriptsize,align=left] at (2.62,1.3) {own\\apex};
+\node[font=\scriptsize,align=left] at (0.05,2.05) {apex above $\pi$};
+\node[font=\scriptsize,align=left] at (-0.05,-2.05) {apex below $\pi$};
+\end{scope}
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:limit} for $n=12$.
+Left: two conflicts sharing retained vertices; the two opposite-edge pairs form disjoint paths $0\!-\!1\!-\!2$ and $3\!-\!4\!-\!5$, so every participating edge has a private endpoint (starred).
+Right: normal section through a conflict circle plane $\pi$; each conflicting triangle is displaced across $\pi$ toward its own apex by moving only its private endpoint, so each modified triangle meets $\pi$ in a single (fixed) point, and the two fixed points are distinct.}
+\label{fig:conflicts}
+\end{figure}
+
+\section{An empty-sphere obstruction for knotted hexagons}\label{sec:empty}
+
+This section is independent of necklaces.
+Throughout, $y_0,\dots,y_5\in\R^3$ are six distinct ordered points, and indices are taken mod~6.
+
+\begin{definition}[witness sphere]\label{def:witness}
+For the edge $e_j=y_jy_{j+1}$, a \emph{witness sphere} is a sphere through $y_j$ and $y_{j+1}$ such that:
+\begin{enumerate}
+\item no vertex other than $y_j,y_{j+1}$ lies in its \emph{open interior}; and
+\item the two flanking vertices $y_{j-1}$ and $y_{j+2}$ lie \emph{strictly outside} it.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[empty-sphere obstruction]\label{thm:empty}
+Let $y_0,\dots,y_5$ be six distinct ordered points that are a limit of knotted hexagons in general position.
+Suppose each edge $y_jy_{j+1}$ admits a witness sphere.
+Then all three pairs of opposite edges---$y_1y_2$ with $y_4y_5$, $y_3y_4$ with $y_0y_1$, and $y_5y_0$ with $y_2y_3$---cross in their relative interiors.
+\end{theorem}
+
+The proof occupies the rest of the section; Table~\ref{tab:rows} summarizes the three affine dependences that drive it.
+
+\begin{table}[t]
+\centering
+\caption{The three dependence rows of Theorem~\ref{thm:empty}: generic sign patterns, designated witness spheres, strictly excluded flanking vertices, and the full support forced on a surviving row.}
+\label{tab:rows}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Row & Signs on $(0,1,2,3,4,5)$ & Witness & Strictly outside & Support if nonzero\\
+\midrule
+$r_1$ & $+\,+\,+\,0\,-\,-$ & $S_{45}$ & $y_0$ & $\{1,2,4,5\}$\\
+$r_2$ & $-\,-\,+\,+\,+\,0$ & $S_{01}$ & $y_2$ & $\{0,1,3,4\}$\\
+$r_3$ & $+\,0\,-\,-\,+\,+$ & $S_{23}$ & $y_4$ & $\{0,2,3,5\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Write $P_\nu$, $\nu=1,2,\dots$, for the approximating knotted hexagons, in general position and converging to $y$; reuse the labels $y_j$ for the vertices of $P_\nu$ during Steps 1--3.
+
+\emph{Step 1: the forced piercing pattern.}
+Every ear of $P_\nu$ is pierced by some vertex-disjoint edge: an unpierced ear would admit a triangle move reducing the knotted hexagon to a knotted pentagon, contradicting Lemma~\ref{lem:five}.
+After a cyclic relabeling, fixed once for a subsequence and possibly after reversing the orientation, assume the ear $\conv\{y_0,y_1,y_2\}$ is pierced by the edge $y_4y_5$.
+Five points in general position have a unique affine dependence up to scale, hence realize at most one Radon partition: a triangle--segment piercing among them realizes the partition into the triangle's vertices and the segment's.
+The event ``$y_1y_2$ pierces $\conv\{y_4,y_5,y_0\}$'' would realize, among the same five points $\{y_0,y_1,y_2,y_4,y_5\}$, the partition $\{1,2\}\mid\{4,5,0\}$, while the given piercing realizes $\{0,1,2\}\mid\{4,5\}$; two different partitions cannot coexist, so it is excluded.
+The ear $\conv\{y_4,y_5,y_0\}$ must then be pierced by its other vertex-disjoint edge, $y_2y_3$.
+The same uniqueness applied to the five points $\{y_0,y_2,y_3,y_4,y_5\}$ excludes ``$y_5y_0$ pierces $\conv\{y_2,y_3,y_4\}$'' (partitions $\{4,5,0\}\mid\{2,3\}$ versus $\{2,3,4\}\mid\{5,0\}$), so the ear $\conv\{y_2,y_3,y_4\}$ is pierced by $y_0y_1$.
+Passing to a subsequence, the three piercings hold for all $\nu$:
+\[
+\conv\{0,1,2\}\leftarrow 45,\qquad
+\conv\{2,3,4\}\leftarrow 01,\qquad
+\conv\{4,5,0\}\leftarrow 23 .
+\]
+
+\emph{Step 2: the signed dependence rows.}
+Each piercing gives an affine dependence of the six vertices of $P_\nu$, supported on the five involved points, positive on the pierced triangle, negative on the piercing segment, and with zero coefficient on the sixth vertex.
+The three rows $\rho_1^{(\nu)},\rho_2^{(\nu)},\rho_3^{(\nu)}\in\R^6$ thus have the strict sign pattern
+\begin{equation}\label{eq:rows}
+\begin{pmatrix}
++&+&+&0&-&-\\
+-&-&+&+&+&0\\
++&0&-&-&+&+
+\end{pmatrix}.
+\end{equation}
+Six points in general position have a two-dimensional space of affine dependences, so the three rows are linearly dependent.
+Reading columns $1$, $3$ and $5$---in each, exactly two entries are nonzero with opposite signs---shows that the coefficients of a nonzero dependence $\lambda_1\rho_1^{(\nu)}+\lambda_2\rho_2^{(\nu)}+\lambda_3\rho_3^{(\nu)}=0$ are all nonzero and of one sign, which we take positive.
+
+\emph{Step 3: joint normalization and the limit.}
+Rescale each row so that its total positive mass is one; this changes neither its signs nor its being an affine dependence, and the relation persists with new positive coefficients $\lambda_1^{(\nu)},\lambda_2^{(\nu)},\lambda_3^{(\nu)}$.
+Rescale these jointly so that $\lambda_1^{(\nu)}+\lambda_2^{(\nu)}+\lambda_3^{(\nu)}=1$, and pass to a convergent subsequence.
+The limiting coefficients $\lambda_k=\lim_\nu\lambda_k^{(\nu)}$ lie in the closed simplex: $\lambda_k\ge0$ and $\sum_k\lambda_k=1$.
+The limiting rows
+\[
+r_k=\lim_\nu \lambda_k\,\rho_k^{(\nu)}\qquad(k=1,2,3)
+\]
+retain the weak sign pattern of \eqref{eq:rows}, keep exact zeros in the zero columns, remain affine dependences of $y_0,\dots,y_5$, and satisfy
+\begin{equation}\label{eq:sumzero}
+r_1+r_2+r_3=0,\qquad
+\textstyle\sum_j (r_k)_j^{+}=\lambda_k\quad(k=1,2,3).
+\end{equation}
+The strict signs of \eqref{eq:rows} may degenerate to weak signs at the limit---this is precisely the degeneracy the argument must survive---and an individual $\lambda_k$ may vanish, so \emph{a priori} some rows may be zero.
+But $\sum_k\lambda_k=1$, so some $\lambda_{k_0}\ge\frac13>0$, and that row survives: $r_{k_0}\ne0$.
+The entire construction is invariant under the cyclic vertex relabeling $j\mapsto j+2$ (mod 6), which permutes the three piercings, the rows, the designated spheres and the flanking vertices cyclically while preserving the sign pattern \eqref{eq:rows} and the conclusion; performing this fixed relabeling before passing to the limit, we may assume without loss of generality that
+\[
+r_1\ne0 .
+\]
+An increase in the dimension of the affine nullspace at the limit creates no difficulty; the joint normalization is what keeps the surviving row from collapsing.
+
+\emph{Step 4: pairing with the witness spheres.}
+We now bring in the metric content, imposed \emph{only} on the unperturbed limit $y$.
+Designate to each row the witness sphere of the edge named by its negative support in the pattern \eqref{eq:rows}: row $r_1$ receives $S_{45}$, row $r_2$ receives $S_{01}$, row $r_3$ receives $S_{23}$, with centers $a_1,a_2,a_3$ and radii $R_1,R_2,R_3$.
+The designation is by sign pattern and remains meaningful whatever degenerations the limit brings, including for a vanishing (zero) row, for which the pairing below is vacuous rather than contradictory.
+Let $a$ be any point of $\R^3$.
+Since $r_k$ is an affine dependence, $\sum_j (r_k)_j=0$ and $\sum_j (r_k)_j y_j=0$, so
+\[
+\sum_j (r_k)_j\lVert y_j-a\rVert^2
+=\sum_j (r_k)_j\lVert y_j\rVert^2 ,
+\]
+and, taking $a=a_k$ and using $\sum_j(r_k)_j=0$ to subtract $R_k^2$,
+\begin{equation}\label{eq:pairing}
+\sum_j (r_k)_j\lVert y_j\rVert^2
+=\sum_j (r_k)_j\bigl(\lVert y_j-a_k\rVert^2-R_k^2\bigr)
+\ \ge\ 0 :
+\end{equation}
+the negative entries multiply the values at the endpoints of the designated edge, which vanish because those vertices lie on its sphere; the positive entries multiply nonnegative quantities, because no vertex lies in the open interior.
+Summing \eqref{eq:pairing} over $k$ and using $r_1+r_2+r_3=0$ gives zero on the left, so every one of the three nonnegative quantities vanishes:
+\begin{equation}\label{eq:roweq}
+\sum_j (r_k)_j\bigl(\lVert y_j-a_k\rVert^2-R_k^2\bigr)=0
+\qquad\text{for each }k,
+\end{equation}
+and since each summand with $(r_k)_j>0$ is nonnegative, all of them vanish:
+\begin{equation}\label{eq:onplane}
+(r_k)_j>0\ \Longrightarrow\ y_j\in S_k .
+\end{equation}
+
+\emph{Step 5: survival and the three crossings.}
+Consider the surviving row $r_1$ with its sphere $S_{45}$ (after the relabeling of Step 3).
+The flanking vertex $y_0$ of the edge $y_4y_5$ lies strictly outside $S_{45}$, so its strictly positive contribution to \eqref{eq:roweq} can vanish only if $(r_1)_0=0$.
+By \eqref{eq:onplane} every vertex with $(r_1)_j>0$ other than $y_0$ lies on $S_{45}$.
+Suppose the support of $r_1$ met $\{1,2,4,5\}$ in at most three indices; then $r_1$ would be a nonzero affine dependence among at most three distinct points of the sphere $S_{45}$, impossible, because a line meets a sphere in at most two points, so any three distinct points of a sphere are affinely independent.
+Since $r_1\ne0$, its support is exactly $\{1,2,4,5\}$, with signs $+,+,-,-$.
+The Radon point $\sum (r_1)_j^{+}y_j\big/\sum (r_1)_j^{+}=\sum (r_1)_j^{-}y_j\big/\sum (r_1)_j^{-}$ is then a convex combination of $y_1,y_2$ with both weights positive and of $y_4,y_5$ with both weights positive: it lies in the relative interiors of both segments $y_1y_2$ and $y_4y_5$, the first opposite crossing.
+
+The entries $(r_1)_1$ and $(r_1)_5$ are strictly nonzero.
+In the relation $r_1+r_2+r_3=0$, cancellation in column $1$ can involve only $r_2$ (row 3 has an exact zero there), and cancellation in column $5$ only $r_3$; hence $(r_2)_1\ne0$ and $(r_3)_5\ne0$, so \emph{both} rows survive.
+Repeating the argument: row $r_2$ has its flanking vertex $y_2$ strictly outside $S_{01}$, so $(r_2)_2=0$, its positive-support vertices lie on $S_{01}$ by \eqref{eq:onplane}, and its support is exactly $\{0,1,3,4\}$ with signs $-,-,+,+$, forcing the crossing of $y_3y_4$ with $y_0y_1$; row $r_3$ has its flanking vertex $y_4$ strictly outside $S_{23}$, so $(r_3)_4=0$, support exactly $\{0,2,3,5\}$ with signs $+,-,-,+$, forcing the crossing of $y_5y_0$ with $y_2y_3$.
+
+All three pairs of opposite edges cross in their relative interiors.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.02]
+\coordinate (y0) at (1.9145,-0.1688);
+\coordinate (y1) at (-0.3111,-0.9079);
+\coordinate (y2) at (-1.3552,2.8000);
+\coordinate (y3) at (1.0679,-0.2452);
+\coordinate (y4) at (-1.1352,-1.9838);
+\coordinate (y5) at (-0.1809,0.5057);
+\draw[thick] (y0)--(y1);
+\draw[thick] (y1)--(y2);
+\draw[thick] (y2)--(y3);
+\draw[thick] (y3)--(y4);
+\draw[thick] (y4)--(y5);
+\draw[thick] (y5)--(y0);
+\fill (0.6200,-0.5987) circle (2.2pt);
+\fill (-0.4854,-0.2888) circle (2.2pt);
+\fill (0.6947,0.2239) circle (2.2pt);
+\node[font=\scriptsize,fill=white,inner sep=1pt] at (1.18,-0.88) {$y_0y_1\times y_3y_4$};
+\node[font=\scriptsize,fill=white,inner sep=1pt] at (-1.95,-0.30) {$y_1y_2\times y_4y_5$};
+\node[font=\scriptsize,fill=white,inner sep=1pt] at (1.42,0.52) {$y_5y_0\times y_2y_3$};
+\foreach \i in {0,...,5}{
+  \fill (y\i) circle (1.8pt);
+}
+\node[font=\small] at ($1.15*(y0)+(0.12,0.0)$) {$y_0$};
+\node[font=\small] at ($1.10*(y1)+(0.0,-0.30)$) {$y_1$};
+\node[font=\small] at ($1.09*(y2)+(0.0,0.30)$) {$y_2$};
+\node[font=\small] at ($1.14*(y3)+(0.28,-0.08)$) {$y_3$};
+\node[font=\small] at ($1.11*(y4)$) {$y_4$};
+\node[font=\small] at ($1.13*(y5)+(0.0,0.28)$) {$y_5$};
+\end{tikzpicture}
+\caption{Schematic of the conclusion of Theorem~\ref{thm:empty}: all three pairs of opposite edges of the six-point limit cross (dots).
+The drawn hexagon is an embedded example whose generic projection realizes exactly the three opposite crossings and no others.}
+\label{fig:empty}
+\end{figure}
+
+\begin{remark}\label{rem:degenerate}
+The role of the perturbations deserves emphasis, since it is where naive arguments fail.
+The perturbations serve exclusively to produce knotted hexagons in general position and strictly signed dependence rows; no metric inequality is ever imposed on a perturbed object.
+Every metric statement---the empty-interior and strict-exterior conditions---is imposed on the original, unperturbed vertices, after taking the limit.
+The limiting polygon is allowed to self-intersect: the theorem's conclusion concerns segments meeting, not embedding, and this freedom is what lets one argument handle all degenerate limits at once.
+Joint normalization is what makes the limit nonvacuous: without it, all three rows could collapse as the approximating hexagons degenerate, and nothing could be concluded.
+\end{remark}
+
+\begin{corollary}[zero-slack characterization]\label{cor:zeroslack}
+Let $P$ be a knotted hexagon in general position.
+For each edge $e$ let $s_e\in(-\infty,+\infty]$ be the supremum, over spheres through the endpoints of $e$, of the minimum squared power of the four other vertices, and let $s=\min_e s_e$.
+Then $s\le0$, with $s=0$ exactly when the six vertices of $P$ are cospherical.
+\end{corollary}
+
+\begin{proof}
+First, $s>0$ is impossible.
+If $s>0$, then for each edge some sphere through its endpoints makes all four exterior squared powers positive (if $s_e=+\infty$ such a sphere exists outright; if $s_e$ is finite, the supremum is attained: the minimized quantity is a concave piecewise-linear function of the center on the perpendicular bisector plane, and a concave piecewise-linear function with finite supremum on $\R^2$ attains it).
+Such a sphere is a witness sphere in the strictest sense, so Theorem~\ref{thm:empty}, applied to the constant sequence $P_\nu=P$, forces all three pairs of opposite edges of $P$ to cross in their relative interiors---four coplanar vertices each time, contradicting general position.
+Hence $s\le0$.
+
+Now suppose $s=0$; we claim $P$ is cospherical.
+As above, each edge admits a sphere through its endpoints with all four exterior powers nonnegative: a weak witness sphere (for $s_e=+\infty$ strictly; for finite $s_e$, attained and equal to $s_e\ge s=0$).
+Run Steps 1--4 of the proof of Theorem~\ref{thm:empty} with $P_\nu=P$; no strict exteriority is used.
+Each row $\rho_k$ is generic, with five strictly signed nonzero entries, and \eqref{eq:roweq}--\eqref{eq:onplane} place its five support vertices on its designated sphere:
+\[
+\{y_0,y_1,y_2,y_4,y_5\}\subseteq S_{45},\qquad
+\{y_0,y_1,y_2,y_3,y_4\}\subseteq S_{01},\qquad
+\{y_0,y_2,y_3,y_4,y_5\}\subseteq S_{23}.
+\]
+The spheres $S_{45}$ and $S_{01}$ both contain $y_0,y_1,y_2,y_4$; these four points are affinely independent by general position, and two spheres through four affinely independent points coincide.
+The common sphere contains all six vertices.
+
+Conversely, if the six vertices are cospherical, the common sphere gives every edge a weak witness with all exterior powers zero, so $s\ge0$; combined with $s\le0$, this yields $s=0$ exactly in the cospherical case.
+\end{proof}
+
+\section{Completion of the proof}\label{sec:completion}
+
+We now verify the hypotheses of Theorem~\ref{thm:empty} for the retained hexagon of Lemma~\ref{lem:limit} and derive the contradiction.
+
+\begin{proposition}[witness spheres for retained edges]\label{prop:witness}
+Every edge of the retained hexagon of Lemma~\ref{lem:limit} admits a witness sphere:
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Retained edge & Witness sphere & Flanking vertices\\
+\midrule
+one original step & diameter sphere & every other vertex strictly outside:\\
+$y_jy_{j+1}=x_ix_{i+1}$ & ($R=\tfrac12$) & $\lVert z-\tfrac{x_i+x_{i+1}}2\rVert^2\ge\tfrac34>\tfrac14$\\[2pt]
+two original steps & unit sphere about & at cyclic separation $2$ or $3$ from $x_{i+1}$,\\
+$y_jy_{j+1}=x_ix_{i+2}$ & the omitted apex $x_{i+1}$ & hence strictly outside by Lemma~\ref{lem:shortchord}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}
+One-step edge.
+Let $m=\frac12(x_i+x_{i+1})$, $R=\frac12$.
+For any other center $z$,
+\[
+\lVert z-m\rVert^2=\tfrac12\lVert z-x_i\rVert^2+\tfrac12\lVert z-x_{i+1}\rVert^2-\tfrac14\ \ge\ 1-\tfrac14=\tfrac34>\tfrac14,
+\]
+so $z$ lies strictly outside the diameter sphere; a fortiori no vertex lies in its open interior.
+
+Two-step edge.
+The unit sphere about the omitted apex $x_{i+1}$ passes through $x_i$ and $x_{i+2}$, and every other center is at distance at least one from $x_{i+1}$ by \eqref{eq:necklace}, so no vertex lies in its open interior.
+A flanking vertex of the retained edge is the retained neighbor before $x_i$ or after $x_{i+2}$; since successive retained gaps are one or two original steps, its cyclic separation from $x_{i+1}$ is two or three, i.e.\ an element of $\{2,3\}\subseteq\{2,3,4\}$, and Lemma~\ref{lem:shortchord} gives distance strictly greater than one from $x_{i+1}$: strict exteriority.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:main}]
+Necklaces with fewer than six pearls are excluded by Lemma~\ref{lem:five}.
+Suppose a nontrivial necklace with $6\le n\le12$ pearls exists, minimal among all nontrivial necklaces.
+Lemma~\ref{lem:limit} retains six vertices whose ordered polygon is a limit of knotted hexagons in general position and whose opposite edges cannot all cross internally.
+Proposition~\ref{prop:witness} supplies a witness sphere for every retained edge.
+Theorem~\ref{thm:empty} concludes that all three pairs of opposite edges cross in their relative interiors---contradicting Lemma~\ref{lem:limit}(ii).
+So no nontrivial necklace with at most twelve pearls exists, which is Theorem~\ref{thm:main}.
+Corollary~\ref{cor:main} follows: $p(K)\ge13$ for every nontrivial $K$, and $p(3_1)\le15$ by the construction certified in Appendix~\ref{app:upper}.
+\end{proof}
+
+\section{Discussion and open problems}\label{sec:discussion}
+
+\paragraph{Why the method stops at twelve.}
+The reduction deletes six apexes and needs the remaining gaps to be one or two original steps, so that every retained edge has a witness sphere (one-step: diameter sphere; two-step: omitted-apex unit sphere).
+At $n=13$, six retained vertices determine six gaps summing to thirteen original steps, so some gap is at least three; the corresponding retained edge then has no single omitted center at unit distance from both endpoints, and a fortiori no witness of either type is available to it.
+Equivalently: with thirteen pearls, shortcut arguments that reduce the necklace while preserving nontriviality can no longer be driven down to six vertices, and the empty-sphere obstruction loses its grip.
+We consider this a structural feature of the problem, not an artifact of the proof.
+
+\paragraph{Open problems.}
+In order of interest:
+\begin{enumerate}
+\item Can thirteen pearls realize a nontrivial knot?
+Numerical searches \cite{K26} and the present method both leave this open; the concurrent quadrisecant proposal \cite{Sch26} claims they cannot.
+\item Can fourteen pearls realize a trefoil?
+The best current candidate fails by a normalized clearance of about $0.007$ \cite{K26}; the present theorem shows that no shortcut of the six-vertex type is available to any knot with thirteen or more pearls either.
+\item Does an empty-sphere-type obstruction hold for limits of knotted \emph{seven}-vertex polygons with suitable witnesses?
+Any such extension would attack $p(K)\ge14$ by the same reduction scheme.
+\end{enumerate}
+
+\paragraph{Numerical context.}
+The optimization study \cite{K26} found that pearl necklaces beat the face-centered-cubic lattice count for many knots, but not for the trefoil at fourteen vertices; its best fourteen-pearl trefoil candidate has normalized minimum nonneighbor distance $0.9928956933<1$.
+No part of the present proof relies on numerical evidence: the lower bound of Theorem~\ref{thm:main} is exact, and the certificate of Appendix~\ref{app:upper} is rational.
+
+\appendix
+
+\section{The fifteen-pearl certificate}\label{app:upper}
+
+This appendix reproduces the fifteen-pearl trefoil necklace of Maehara and Oshiro \cite[Theorem~3]{MO99} in exact rational form and certifies it.
+The construction is entirely due to them; the integer encoding and the checks below make the upper bound of Corollary~\ref{cor:main} independently reproducible.
+
+Interpret an integer triple $(X,Y,Z)$ as the Euclidean point
+\[
+(x,y,z)=\frac{(\sqrt3\,X,\;Y,\;\sqrt8\,Z)}{\sqrt{108}},
+\qquad\text{so}\qquad
+108\,\lVert p-q\rVert^2=3\,\Delta X^2+\Delta Y^2+8\,\Delta Z^2 .
+\]
+Take the ordered block
+\[
+B=\bigl((-6,6,0),\;(-3,-3,0),\;(0,-6,3),\;(5,-11,2),\;(8,-2,2)\bigr)
+\]
+and concatenate $B$, $RB$, $R^2B$, where
+\[
+R(X,Y,Z)=\Bigl(\frac{-X+Y}{2},\;\frac{-3X-Y}{2},\;Z\Bigr)
+\]
+is the rotation about the $z$-axis through $2\pi/3$ in the clockwise sense (equivalently, $4\pi/3$ counterclockwise); it has order three, and $R^3=\operatorname{id}$, so the concatenation closes up.
+
+\paragraph{Distances.}
+Exact integer evaluation over all $\binom{15}2=105$ pairs gives Table~\ref{tab:histogram}.
+All fifteen cyclic edges attain $108$, i.e.\ have length one: the configuration is a necklace, all pairwise distances are at least one, and the forty-two unit pairs include the nine regular tetrahedra of the original construction.
+
+\begin{table}[h]
+\centering
+\caption{The exact distance histogram of the fifteen-pearl configuration: values of $108\,d^2$ over all $105$ pairs.}
+\label{tab:histogram}
+\begin{tabular}{l*{10}{c}}
+\toprule
+$108\,d^2$ & 108&216&288&300&324&396&432&588&684&768\\
+\midrule
+multiplicity & 42&9&6&3&15&12&3&6&6&3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Knot type.}
+Project along the $z$-axis and number the edges $0,\dots,14$.
+Solving the planar segment-intersection equations exactly, over $\mathbb Q(\sqrt3)$, gives precisely three crossings among the $90$ nonadjacent projected edge pairs: edge $i$ passes under edge $i+7$ (mod $15$) for $i=0,5,10$, at edge parameters
+\[
+\text{under: }s=\tfrac12,\qquad \text{over: }t=\tfrac3{10},
+\]
+with height difference $\Delta Z=\tfrac{27}{10}$ at each crossing, all of the same sign.
+Traversing the polygon, the three crossings are met in the order $A,B,C,A,B,C$ with strictly alternating under/over: the projection is a reduced alternating diagram with crossing word $ABCABC$, the trefoil.
+Figure~\ref{fig:fifteen} shows the projection.
+Thus $p(3_1)\le15$.\hfill$\square$
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86]
+\coordinate (v0) at (-2.6250,1.3892);
+\coordinate (v1) at (-1.3125,-0.8841);
+\coordinate (v2) at (0.0000,-1.6418);
+\coordinate (v3) at (2.1875,-2.9048);
+\coordinate (v4) at (3.5000,-0.6315);
+\coordinate (v5) at (2.6250,1.3892);
+\coordinate (v6) at (0.0000,1.3892);
+\coordinate (v7) at (-1.3125,0.6315);
+\coordinate (v8) at (-3.5000,-0.6315);
+\coordinate (v9) at (-2.1875,-2.9048);
+\coordinate (v10) at (0.0000,-3.1574);
+\coordinate (v11) at (1.3125,-0.8841);
+\coordinate (v12) at (1.3125,0.6315);
+\coordinate (v13) at (1.3125,3.1574);
+\coordinate (v14) at (-1.3125,3.1574);
+\draw[thick] (v0) -- (-2.0409,0.3776);
+\draw[thick] (-1.8966,0.1276) -- (v1);
+\draw[thick] (v1) -- (v2);
+\draw[thick] (v2) -- (v3);
+\draw[thick] (v3) -- (v4);
+\draw[thick] (v4) -- (v5);
+\draw[thick] (v5) -- (1.4569,1.3892);
+\draw[thick] (1.1681,1.3892) -- (v6);
+\draw[thick] (v6) -- (v7);
+\draw[thick] (v7) -- (v8);
+\draw[thick] (v8) -- (v9);
+\draw[thick] (v9) -- (v10);
+\draw[thick] (v10) -- (0.5841,-2.1458);
+\draw[thick] (0.7284,-1.8957) -- (v11);
+\draw[thick] (v11) -- (v12);
+\draw[thick] (v12) -- (v13);
+\draw[thick] (v13) -- (v14);
+\draw[thick] (v14) -- (v0);
+\foreach \i in {0,...,14}{\fill (v\i) circle (1.6pt);}
+\node[font=\scriptsize] at (-2.90,1.58) {$0$};
+\node[font=\scriptsize] at (-1.44,-0.97) {$1$};
+\node[font=\scriptsize] at (0.02,-1.88) {$2$};
+\node[font=\scriptsize] at (2.44,-3.07) {$3$};
+\node[font=\scriptsize] at (3.80,-0.67) {$4$};
+\node[font=\scriptsize] at (2.90,1.58) {$5$};
+\node[font=\scriptsize] at (0.00,1.16) {$6$};
+\node[font=\scriptsize] at (-1.44,0.84) {$7$};
+\node[font=\scriptsize] at (-3.80,-0.67) {$8$};
+\node[font=\scriptsize] at (-2.44,-3.07) {$9$};
+\node[font=\scriptsize] at (0.00,-3.42) {$10$};
+\node[font=\scriptsize] at (1.44,-0.97) {$11$};
+\node[font=\scriptsize] at (0.86,0.53) {$12$};
+\node[font=\scriptsize] at (1.42,3.38) {$13$};
+\node[font=\scriptsize] at (-1.42,3.38) {$14$};
+\node[font=\small,fill=white,inner sep=1pt] at (-2.14,0.14) {$A$};
+\node[font=\small,fill=white,inner sep=1pt] at (0.85,-2.04) {$B$};
+\node[font=\small,fill=white,inner sep=1pt] at (1.33,1.64) {$C$};
+\end{tikzpicture}
+\caption{The exact $z$-projection of the fifteen-pearl necklace of Appendix~\ref{app:upper}, with the three crossings labeled $A,B,C$.
+Edges $0,5,10$ pass under edges $7,12,2$ respectively.
+Traversing the polygon the crossings occur in the order $ABCABC$ with alternating over/under: a reduced alternating trefoil diagram.}
+\label{fig:fifteen}
+\end{figure}
+
+\section{A numerical stress test of the obstruction}\label{app:stress}
+
+The strict flanking condition of Definition~\ref{def:witness} is essential to Theorem~\ref{thm:empty}.
+This appendix documents, reproducibly, that it is not an artifact: knotted hexagons can approach the surface where all six weak empty-sphere conditions hold, but only in the degenerate cospherical regime that the strict condition excludes.
+Everything here is numerical and diagnostic; no proof in the paper depends on it.
+Two independent implementations---a linear-programming computation and a closed-form barycentric computation---agree on the qualitative conclusions (control fraction near $62\%$, no knotted hexagon with positive minimum slack, best values approaching zero from below); the code for both is in the supplementary archive (Online Resource~1).
+
+For an edge $e$ with midpoint $m_e$ and half-edge vector $u_e$, define the \emph{optimized witness slack}
+\[
+s_e=\sup_{a\perp u_e}\ \min_{y_i\notin e}\bigl(\lVert y_i-m_e\rVert^2-\lVert u_e\rVert^2-2a\cdot(y_i-m_e)\bigr),
+\]
+the largest achievable minimum exterior squared power over spheres through the endpoints of $e$, and $s=\min_e s_e$
+(the value $s_e=+\infty$ is possible when the edge lies on the boundary of the convex hull, as in Corollary~\ref{cor:zeroslack});
+thus $s\ge0$ means every edge admits a weak witness sphere, and Corollary~\ref{cor:zeroslack} shows that for knotted hexagons this forces cosphericity.
+
+\paragraph{Control.}
+Among $10^5$ random Gaussian hexagons (centered, normalized to unit RMS radius), about $62\%$ have all six slacks positive ($61.8\%$ and $61.9\%$ in the two implementations, with sample sizes $10^5$ and $2\times10^4$ respectively): weak empty spheres with room to spare are common among unstructured hexagons.
+About $0.37\%$ of the samples are knotted (six-ear piercing test, cross-checked against the projection determinant on $10^5$ samples with zero mismatches).
+
+\paragraph{Knotted hexagons.}
+Hill-climbing the slack ($120$ random knotted starts, $300$ steps each, in each implementation) never produced a knotted hexagon with $s>0$.
+The best final values approach zero from below---between $-10^{-5}$ and $-10^{-4}$ depending on run and implementation---so the constraint surface $s=0$ is approached but not crossed, in exact agreement with Corollary~\ref{cor:zeroslack}: the approaching configurations must degenerate toward cosphericity, which the strict flanking condition rules out.
+
+\paragraph{The exact cospherical example.}
+The value $s=0$ is exactly attained, and every hypothesis of Theorem~\ref{thm:empty} except strict flanking is exactly satisfied, on the ordered hexagon
+\[
+(5,0,1),\ (0,5,-1),\ (-3,-4,1),\ (4,-3,-1),\ (-3,4,1),\ (-4,-3,-1),
+\]
+whose six vertices all have squared norm $26$ (cospherical, centered at the origin) and whose fifteen $4\times4$ minors take absolute values $\{64,96,128,160\}$ with multiplicities $\{4,2,7,2\}$ (no four coplanar).
+The hexagon is embedded and knotted: its $xy$-projection has exactly three crossings, at rational edge parameters $\bigl(\tfrac13,\tfrac57\bigr)$, $\bigl(\tfrac56,\tfrac16\bigr)$, $\bigl(\tfrac27,\tfrac23\bigr)$ with height differences $-\tfrac{16}{21}$, $\tfrac43$, $-\tfrac{16}{21}$, forming a reduced alternating trefoil diagram.
+Every edge admits the common sphere as a weak witness; exactly the three edges $y_1y_2$, $y_3y_4$, $y_5y_0$ have $s_e=0$, while $s_{y_0y_1}=s_{y_2y_3}=s_{y_4y_5}=+\infty$ (these edges lie on the hull boundary and admit \emph{strict} witnesses).
+Yet the conclusion of Theorem~\ref{thm:empty} fails outright: the hexagon is in general position, so no two of its edges meet in $\R^3$ at all, in particular no opposite pair crosses.
+This is the boundary case separating the theorem from its failure---the weak hypotheses alone are consistent with knottedness, and the strict flanking condition is precisely what excludes it---and it is verifiable by hand from the displayed data (the supplementary archive re-verifies every number exactly).
+
+\section*{Statements and Declarations}
+
+\noindent\textbf{Data availability.}\enspace
+All exact and numerical computations supporting this article are packaged for independent replay in the supplementary archive (Online Resource~1): for each check, the exact input, the expected output, a replay script (\texttt{replay.py}), and two independent implementations---exact rational arithmetic and floating point---of the fifteen-pearl certificate, together with both stress-test implementations and the exact verification of the cospherical example.
+The replay re-verifies every deterministic certificate quoted in this paper byte-for-byte and asserts the invariant conclusions of the stochastic stress tests (no knotted hexagon with positive minimum slack), exiting nonzero on any mismatch.
+Running the archive requires only Python~3 with numpy, scipy and sympy.
+
+\medskip
+\noindent\textbf{Funding.}\enspace
+% To be completed before submission.
+[To be inserted.]
+
+\medskip
+\noindent\textbf{Competing interests.}\enspace
+% To be completed before submission.
+[To be inserted.]
+
+\medskip
+\noindent\textbf{Acknowledgments.}\enspace
+% To be completed before submission.
+[To be inserted.]
+
+\begin{thebibliography}{99}\small
+
+\bibitem{BKR26}
+R.~\.I. Baykur, R.~C. Kirby, and D.~Ruberman, editors.
+\newblock \emph{$K^3$---A New Problem List in Low-Dimensional Topology}.
+\newblock Mathematical Surveys and Monographs 295, American Mathematical Society, Providence, RI, 2026.
+\newblock Problem 1.73, pp.~68--69.
+
+\bibitem{C01}
+J.~A. Calvo.
+\newblock Geometric knot spaces and polygonal isotopy.
+\newblock \emph{Journal of Knot Theory and Its Ramifications}, 10(2):245--267, 2001.
+\newblock \url{https://doi.org/10.1142/S0218216501000834}
+
+\bibitem{GPS26}
+J.~Geisz, C.~Peterson, and C.~Shonkwiler.
+\newblock Trefoil probabilities and polyhedra.
+\newblock Preprint, arXiv:2609.24860, 21 September 2026.
+\newblock \url{https://arxiv.org/abs/2609.24860}
+
+\bibitem{HJ07}
+Y.~Huh and C.~Jeon.
+\newblock Knots and links in linear embeddings of $K_6$.
+\newblock \emph{Journal of the Korean Mathematical Society}, 44(3):661--671, 2007.
+\newblock \url{https://doi.org/10.4134/JKMS.2007.44.3.661}
+
+\bibitem{K26}
+A.~R. Klotz.
+\newblock Pearl necklace knots with fewer vertices than an equivalent {FCC} lattice knot.
+\newblock Preprint, arXiv:2608.19441, 19 August 2026.
+\newblock \url{https://arxiv.org/abs/2608.19441}
+
+\bibitem{M06}
+H.~Maehara.
+\newblock Pearl numbers versus stick numbers for knots.
+\newblock \emph{Revue Roumaine de Math\'ematiques Pures et Appliqu\'ees}, 51, 2006.
+
+\bibitem{M07}
+H.~Maehara.
+\newblock On configurations of solid balls in 3-space: chromatic numbers and knotted cycles.
+\newblock \emph{Graphs and Combinatorics}, 23(suppl.~1):307--320, 2007.
+\newblock \url{https://doi.org/10.1007/s00373-007-0702-7}
+
+\bibitem{MO99}
+H.~Maehara and A.~Oshiro.
+\newblock On knotted necklaces of pearls.
+\newblock \emph{European Journal of Combinatorics}, 20(5):411--420, 1999.
+\newblock \url{https://doi.org/10.1006/eujc.1998.0279}
+
+\bibitem{MO00}
+H.~Maehara and A.~Oshiro.
+\newblock On knotted necklaces of pearls and {Simon}'s energies.
+\newblock \emph{Yokohama Mathematical Journal}, 47:177--185, 2000.
+
+\bibitem{RA99}
+J.~L. Ram\'irez Alfons\'in.
+\newblock Spatial graphs and oriented matroids: the trefoil knot.
+\newblock \emph{Discrete \& Computational Geometry}, 22(1):149--158, 1999.
+\newblock \url{https://doi.org/10.1007/PL00009446}
+
+\bibitem{Sch26}
+A.~A. Schoen.
+\newblock Pearl necklace number of the trefoil: proposed lower bound of $14$.
+\newblock Community optimization-constants repository (T. Tao, ed.), constant 22h, 31 December 2026; proposal with machine-checked interval certificates, not independently verified.
+\newblock \url{https://teorth.github.io/optimizationproblems/constants/22h.html}
+
+\bibitem{SRG17}
+H.~Si, Y.~Ren, N.~Lei, and X.~Gu.
+\newblock On tetrahedralisations containing knotted and linked line segments.
+\newblock \emph{Procedia Engineering}, 203:323--335, 2017.
+\newblock \url{https://doi.org/10.1016/j.proeng.2017.09.816}
+
+\end{thebibliography}
+
+\end{document}

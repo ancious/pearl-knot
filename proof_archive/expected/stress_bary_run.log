@@ -1,0 +1,8 @@
+control: 61770/100000 = 0.6177 have all six slacks > 0 (paper: about 61.8%)
+knotted (six-ear piercing test): 370/100000 = 0.0037 (paper: about 0.37%)
+hill climb over 120 knotted starts x 300 steps:
+  max of min slack = -2.529e-05  (median -2.551e-04, 90th pct -7.797e-05)
+no knotted hexagon with positive minimum slack found: True
+equivalence forward: 77 piercing-knotted, 77 also determinant-knotted (mismatches 0)
+equivalence reverse: 300 determinant-knotted checked, 0 piercing disagreements
+STRESS_BARY: PASS
