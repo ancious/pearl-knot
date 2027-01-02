@@ -17,6 +17,14 @@ What is verified, in an arbitrary real inner product space:
   nonnegative with zero total, hence each vanishes; the first row crosses;
   column cancellation propagates survival to the other two rows; all three
   pairs of opposite edges cross in their open segments.
+* `pairing_nonneg_weak` — the pairing terms stay nonnegative under weak
+  exteriority alone (no strict flanking); the designated edge columns
+  contribute exactly zero.
+* `weak_witness_obstruction`, `weak_witness_one_long_edge` — the
+  robustness of the obstruction under WEAK witnesses only: no dependence
+  row can vanish (a 4-versus-3 support count against `no_dep_on_sphere`),
+  every pairing is forced to zero, and a strictly positive pairing of the
+  designated row is contradictory.
 
 The knot-theoretic content of Steps 1-3 of the paper (forced piercing
 pattern, strict sign matrix, joint normalization producing three
@@ -590,3 +598,284 @@ theorem empty_sphere_obstruction (y : Fin 6 → E) (hy : Function.Injective y)
 #print axioms no_dep_on_sphere
 #print axioms pair_product_zero
 #print axioms pairing_identity
+
+/-! ### Weak-witness variant
+
+How much of the obstruction survives when the strict flanking hypotheses
+are weakened to plain exteriority (`R k ≤ ‖y j - a k‖` for every vertex)?
+Appendix B shows the full crossing conclusion can fail; what does hold is
+recorded here: (i) every pairing is forced to zero, and (ii) no dependence
+row can vanish — a 4-versus-3 support count against `no_dep_on_sphere`.
+Where a single edge retains a strict flank, the crossing conclusion for
+that edge is recovered by `row_crossing` unchanged.
+
+The combinatorial input is unchanged (sign patterns of equation (5.3),
+columnwise sum zero, affine dependences, first row nonzero); only the
+metric input weakens. -/
+
+omit [InnerProductSpace ℝ E] in
+/-- With only weak exteriority (every point weakly outside the sphere, no
+strict flanking anywhere), each pairing term is still nonnegative: the
+nonnegative-coefficient columns pair a nonnegative coefficient with a
+nonnegative power, the zero column vanishes, and the designated edge
+columns lie on the sphere, so their power is exactly zero — no sign
+condition is needed on them. -/
+theorem pairing_nonneg_weak (y : Fin 6 → E) (b : E) {R : ℝ} (s : Fin 6 → ℝ)
+    (P₁ P₂ P₃ Z N₁ N₂ : Fin 6)
+    (cols : ∀ j : Fin 6, j = P₁ ∨ j = P₂ ∨ j = P₃ ∨ j = Z ∨ j = N₁ ∨ j = N₂)
+    (hP₁ : 0 ≤ s P₁) (hP₂ : 0 ≤ s P₂) (hP₃ : 0 ≤ s P₃) (hZ : s Z = 0)
+    (hedge₁ : ‖y N₁ - b‖ = R) (hedge₂ : ‖y N₂ - b‖ = R)
+    (hext : ∀ j, R ^ 2 ≤ ‖y j - b‖ ^ 2) :
+    ∀ j, 0 ≤ s j * (‖y j - b‖ ^ 2 - R ^ 2) := by
+  intro j
+  rcases cols j with g | g | g | g | g | g
+  · rw [g]; exact mul_nonneg hP₁ (sub_nonneg.mpr (hext _))
+  · rw [g]; exact mul_nonneg hP₂ (sub_nonneg.mpr (hext _))
+  · rw [g]; exact mul_nonneg hP₃ (sub_nonneg.mpr (hext _))
+  · rw [g, hZ, zero_mul]
+  · rw [g]
+    have e : ‖y N₁ - b‖ ^ 2 - R ^ 2 = 0 := by rw [hedge₁, sub_self]
+    rw [e, mul_zero]
+  · rw [g]
+    have e : ‖y N₂ - b‖ ^ 2 - R ^ 2 = 0 := by rw [hedge₂, sub_self]
+    rw [e, mul_zero]
+
+-- The sign-pattern interface keeps all eighteen hypotheses of equation
+-- (5.3) so the statement records the full combinatorial input; the six
+-- negative-column bounds on designated edge columns are not needed (their
+-- powers vanish), hence the local linter suppression.
+set_option linter.unusedVariables false in
+/-- **The weak-witness obstruction.**  The setting of
+`empty_sphere_obstruction` with the strict flanking hypotheses `hf0`,
+`hf1`, `hf2` removed: only weak exteriority of every vertex from every
+witness sphere is assumed.  Conclusions:
+
+* no dependence row vanishes — the 4-versus-3 non-cancellation count: if
+  a row vanishes, the other two are negatives of each other columnwise,
+  so at every column where their sign patterns agree (or one is zero) the
+  surviving coefficient is pinned to zero, confining the first row's
+  support to at most the three columns of opposite allowed signs, while
+  `no_dep_on_sphere` forces a nonzero dependence supported on a sphere to
+  use at least four columns;
+* every pairing vanishes: `∑ j, r k j * (‖y j - a k‖ ^ 2 - R k ^ 2) = 0`
+  for each `k`, equivalently `∑ j, r k j * ‖y j‖ ^ 2 = 0` by
+  `pairing_identity`. -/
+theorem weak_witness_obstruction (y : Fin 6 → E) (hy : Function.Injective y)
+    (a : Fin 3 → E) (R : Fin 3 → ℝ)
+    (he45₁ : ‖y 4 - a 0‖ = R 0) (he45₂ : ‖y 5 - a 0‖ = R 0)
+    (he01₁ : ‖y 0 - a 1‖ = R 1) (he01₂ : ‖y 1 - a 1‖ = R 1)
+    (he23₁ : ‖y 2 - a 2‖ = R 2) (he23₂ : ‖y 3 - a 2‖ = R 2)
+    (hext : ∀ k j, R k ≤ ‖y j - a k‖)
+    (r : Fin 3 → Fin 6 → ℝ)
+    (hs00 : 0 ≤ r 0 0) (hs01 : 0 ≤ r 0 1) (hs02 : 0 ≤ r 0 2) (hs03 : r 0 3 = 0)
+    (hs04 : r 0 4 ≤ 0) (hs05 : r 0 5 ≤ 0)
+    (hs10 : r 1 0 ≤ 0) (hs11 : r 1 1 ≤ 0) (hs12 : 0 ≤ r 1 2) (hs13 : 0 ≤ r 1 3)
+    (hs14 : 0 ≤ r 1 4) (hs15 : r 1 5 = 0)
+    (hs20 : 0 ≤ r 2 0) (hs21 : r 2 1 = 0) (hs22 : r 2 2 ≤ 0) (hs23 : r 2 3 ≤ 0)
+    (hs24 : 0 ≤ r 2 4) (hs25 : 0 ≤ r 2 5)
+    (hdep : ∀ k, ∑ j, r k j = 0 ∧ ∑ j, r k j • y j = 0)
+    (hsum : ∀ j, r 0 j + r 1 j + r 2 j = 0)
+    (hr0 : r 0 ≠ 0) :
+    r 0 ≠ 0 ∧ r 1 ≠ 0 ∧ r 2 ≠ 0
+      ∧ (∑ j, r 0 j * (‖y j - a 0‖ ^ 2 - R 0 ^ 2) = 0
+        ∧ ∑ j, r 1 j * (‖y j - a 1‖ ^ 2 - R 1 ^ 2) = 0
+        ∧ ∑ j, r 2 j * (‖y j - a 2‖ ^ 2 - R 2 ^ 2) = 0)
+      ∧ (∑ j, r 0 j * ‖y j‖ ^ 2 = 0 ∧ ∑ j, r 1 j * ‖y j‖ ^ 2 = 0
+        ∧ ∑ j, r 2 j * ‖y j‖ ^ 2 = 0) := by
+  -- nonnegative radii from the edge equations
+  have hR0 : 0 ≤ R 0 := by rw [← he45₁]; exact norm_nonneg _
+  have hR1 : 0 ≤ R 1 := by rw [← he01₁]; exact norm_nonneg _
+  have hR2 : 0 ≤ R 2 := by rw [← he23₁]; exact norm_nonneg _
+  have hRk : ∀ k : Fin 3, 0 ≤ R k := by
+    intro k
+    fin_cases k
+    · exact hR0
+    · exact hR1
+    · exact hR2
+  -- squared weak exteriority
+  have hextsq : ∀ k j, R k ^ 2 ≤ ‖y j - a k‖ ^ 2 := by
+    intro k j
+    nlinarith [hext k j, add_nonneg (norm_nonneg (y j - a k)) (hRk k),
+      sq_nonneg (‖y j - a k‖ - R k)]
+  -- piece (a): termwise nonnegativity of every pairing
+  have hnn0 := pairing_nonneg_weak y (a 0) (r 0) 0 1 2 3 4 5
+    (by intro j; fin_cases j <;> simp) hs00 hs01 hs02 hs03 he45₁ he45₂
+    (fun j => hextsq 0 j)
+  have hnn1 := pairing_nonneg_weak y (a 1) (r 1) 2 3 4 5 0 1
+    (by intro j; fin_cases j <;> simp) hs12 hs13 hs14 hs15 he01₁ he01₂
+    (fun j => hextsq 1 j)
+  have hnn2 := pairing_nonneg_weak y (a 2) (r 2) 0 4 5 1 2 3
+    (by intro j; fin_cases j <;> simp) hs20 hs24 hs25 hs21 he23₁ he23₂
+    (fun j => hextsq 2 j)
+  -- pairing identities per row
+  have hpair : ∀ k : Fin 3, ∑ j, r k j * (‖y j - a k‖ ^ 2 - R k ^ 2)
+      = ∑ j, r k j * ‖y j‖ ^ 2 := fun k =>
+    pairing_identity y (a k) (R k) (r k) (hdep k).1 (hdep k).2
+  -- norm-side column sum vanishes
+  have totalN : (∑ j, r 0 j * ‖y j‖ ^ 2) + (∑ j, r 1 j * ‖y j‖ ^ 2)
+      + (∑ j, r 2 j * ‖y j‖ ^ 2) = 0 := by
+    have each : ∀ j : Fin 6, r 0 j * ‖y j‖ ^ 2 + r 1 j * ‖y j‖ ^ 2
+        + r 2 j * ‖y j‖ ^ 2 = 0 := by
+      intro j
+      have := hsum j
+      nlinarith [this]
+    calc (∑ j, r 0 j * ‖y j‖ ^ 2) + (∑ j, r 1 j * ‖y j‖ ^ 2)
+        + (∑ j, r 2 j * ‖y j‖ ^ 2)
+        = ∑ j, (r 0 j * ‖y j‖ ^ 2 + r 1 j * ‖y j‖ ^ 2
+            + r 2 j * ‖y j‖ ^ 2) := by
+          simp only [← Finset.sum_add_distrib]
+      _ = 0 := by
+          rw [Finset.sum_congr rfl (fun j _ => each j)]
+          simp
+  -- hence each pairing vanishes
+  have hz0 : ∑ j, r 0 j * (‖y j - a 0‖ ^ 2 - R 0 ^ 2) = 0 := by
+    have n0 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn0 j)
+    have n1 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn1 j)
+    have n2 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn2 j)
+    have p0 := hpair 0
+    have p1 := hpair 1
+    have p2 := hpair 2
+    linarith
+  have hz1 : ∑ j, r 1 j * (‖y j - a 1‖ ^ 2 - R 1 ^ 2) = 0 := by
+    have n0 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn0 j)
+    have n1 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn1 j)
+    have n2 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn2 j)
+    have p0 := hpair 0
+    have p1 := hpair 1
+    have p2 := hpair 2
+    linarith
+  have hz2 : ∑ j, r 2 j * (‖y j - a 2‖ ^ 2 - R 2 ^ 2) = 0 := by
+    have n0 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn0 j)
+    have n1 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn1 j)
+    have n2 := Finset.sum_nonneg (fun j (_ : j ∈ Finset.univ) => hnn2 j)
+    have p0 := hpair 0
+    have p1 := hpair 1
+    have p2 := hpair 2
+    linarith
+  -- norm-side vanishing
+  have n0 : ∑ j, r 0 j * ‖y j‖ ^ 2 = 0 := by rw [← hpair 0]; exact hz0
+  have n1 : ∑ j, r 1 j * ‖y j‖ ^ 2 = 0 := by rw [← hpair 1]; exact hz1
+  have n2 : ∑ j, r 2 j * ‖y j‖ ^ 2 = 0 := by rw [← hpair 2]; exact hz2
+  -- support confinement: every nonzero coefficient of row k sits on sphere k
+  have on0 : ∀ j, r 0 j ≠ 0 → ‖y j - a 0‖ = R 0 := by
+    intro j hj
+    have tz : r 0 j * (‖y j - a 0‖ ^ 2 - R 0 ^ 2) = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hnn0 i)).mp hz0 j
+        (Finset.mem_univ j)
+    rcases mul_eq_zero.mp tz with g | g
+    · exact absurd g hj
+    · exact (sq_eq_sq₀ (norm_nonneg (y j - a 0)) hR0).mp (sub_eq_zero.mp g)
+  -- non-vanishing of row 1: rows 0 and 2 become negatives of each other
+  have hr1 : r 1 ≠ 0 := by
+    intro h
+    have hneg : ∀ j, r 2 j = -r 0 j := by
+      intro j
+      have hj := hsum j
+      have h1j : r 1 j = 0 := congrFun h j
+      rw [h1j] at hj
+      linarith
+    -- pins at columns where the sign patterns of rows 0 and 2 agree or vanish
+    have p0 : r 0 0 = 0 := by
+      have h0 := hneg 0
+      linarith [hs00, hs20]
+    have p1 : r 0 1 = 0 := by
+      have h1 := hneg 1
+      rw [hs21] at h1
+      linarith
+    have p3 : r 0 3 = 0 := hs03
+    -- reduced three-column dependence, supported on the sphere
+    have s3 : r 0 2 + r 0 4 + r 0 5 = 0 := by
+      have hh := (hdep 0).1
+      rw [Fin.sum_univ_six] at hh
+      rw [p0, p1, p3] at hh
+      linarith
+    have l3 : r 0 2 • y 2 + r 0 4 • y 4 + r 0 5 • y 5 = 0 := by
+      have hh := (hdep 0).2
+      rw [Fin.sum_univ_six] at hh
+      rw [p0, p1, p3] at hh
+      simpa using hh
+    have t := no_dep_on_sphere (y 2) (y 4) (y 5) (a 0) (r 0 2) (r 0 4) (r 0 5)
+      s3 l3 (fun g => on0 2 g) (fun g => on0 4 g) (fun g => on0 5 g)
+      (fun g => (by decide : (2 : Fin 6) ≠ 4) (hy g))
+      (fun g => (by decide : (2 : Fin 6) ≠ 5) (hy g))
+      (fun g => (by decide : (4 : Fin 6) ≠ 5) (hy g))
+    apply hr0
+    funext j
+    fin_cases j
+    · exact p0
+    · exact p1
+    · exact t.1
+    · exact p3
+    · exact t.2.1
+    · exact t.2.2
+  -- non-vanishing of row 2: rows 0 and 1 become negatives of each other
+  have hr2 : r 2 ≠ 0 := by
+    intro h
+    have hneg : ∀ j, r 1 j = -r 0 j := by
+      intro j
+      have hj := hsum j
+      have h2j : r 2 j = 0 := congrFun h j
+      rw [h2j] at hj
+      linarith
+    have p2 : r 0 2 = 0 := by
+      have h2 := hneg 2
+      linarith [hs02, hs12]
+    have p3 : r 0 3 = 0 := hs03
+    have p5 : r 0 5 = 0 := by
+      have h5 := hneg 5
+      rw [hs15] at h5
+      linarith
+    have s3 : r 0 0 + r 0 1 + r 0 4 = 0 := by
+      have hh := (hdep 0).1
+      rw [Fin.sum_univ_six] at hh
+      rw [p2, p3, p5] at hh
+      linarith
+    have l3 : r 0 0 • y 0 + r 0 1 • y 1 + r 0 4 • y 4 = 0 := by
+      have hh := (hdep 0).2
+      rw [Fin.sum_univ_six] at hh
+      rw [p2, p3, p5] at hh
+      simpa using hh
+    have t := no_dep_on_sphere (y 0) (y 1) (y 4) (a 0) (r 0 0) (r 0 1) (r 0 4)
+      s3 l3 (fun g => on0 0 g) (fun g => on0 1 g) (fun g => on0 4 g)
+      (fun g => (by decide : (0 : Fin 6) ≠ 1) (hy g))
+      (fun g => (by decide : (0 : Fin 6) ≠ 4) (hy g))
+      (fun g => (by decide : (1 : Fin 6) ≠ 4) (hy g))
+    apply hr0
+    funext j
+    fin_cases j
+    · exact t.1
+    · exact t.2.1
+    · exact p2
+    · exact p3
+    · exact t.2.2
+    · exact p5
+  exact ⟨hr0, hr1, hr2, ⟨hz0, hz1, hz2⟩, ⟨n0, n1, n2⟩⟩
+
+set_option linter.unusedVariables false in
+/-- Under weak witnesses, a strictly positive first-row pairing
+contradicts the vanishing proved by `weak_witness_obstruction`. -/
+theorem weak_witness_one_long_edge (y : Fin 6 → E) (hy : Function.Injective y)
+    (a : Fin 3 → E) (R : Fin 3 → ℝ)
+    (he45₁ : ‖y 4 - a 0‖ = R 0) (he45₂ : ‖y 5 - a 0‖ = R 0)
+    (he01₁ : ‖y 0 - a 1‖ = R 1) (he01₂ : ‖y 1 - a 1‖ = R 1)
+    (he23₁ : ‖y 2 - a 2‖ = R 2) (he23₂ : ‖y 3 - a 2‖ = R 2)
+    (hext : ∀ k j, R k ≤ ‖y j - a k‖)
+    (r : Fin 3 → Fin 6 → ℝ)
+    (hs00 : 0 ≤ r 0 0) (hs01 : 0 ≤ r 0 1) (hs02 : 0 ≤ r 0 2) (hs03 : r 0 3 = 0)
+    (hs04 : r 0 4 ≤ 0) (hs05 : r 0 5 ≤ 0)
+    (hs10 : r 1 0 ≤ 0) (hs11 : r 1 1 ≤ 0) (hs12 : 0 ≤ r 1 2) (hs13 : 0 ≤ r 1 3)
+    (hs14 : 0 ≤ r 1 4) (hs15 : r 1 5 = 0)
+    (hs20 : 0 ≤ r 2 0) (hs21 : r 2 1 = 0) (hs22 : r 2 2 ≤ 0) (hs23 : r 2 3 ≤ 0)
+    (hs24 : 0 ≤ r 2 4) (hs25 : 0 ≤ r 2 5)
+    (hdep : ∀ k, ∑ j, r k j = 0 ∧ ∑ j, r k j • y j = 0)
+    (hsum : ∀ j, r 0 j + r 1 j + r 2 j = 0)
+    (hr0 : r 0 ≠ 0)
+    (hN0 : 0 < ∑ j, r 0 j * ‖y j‖ ^ 2) : False := by
+  have t := weak_witness_obstruction y hy a R he45₁ he45₂ he01₁ he01₂ he23₁ he23₂
+    hext r hs00 hs01 hs02 hs03 hs04 hs05 hs10 hs11 hs12 hs13 hs14 hs15 hs20 hs21
+    hs22 hs23 hs24 hs25 hdep hsum hr0
+  exact (ne_of_gt hN0) t.2.2.2.2.1
+
+#print axioms pairing_nonneg_weak
+#print axioms weak_witness_obstruction
+#print axioms weak_witness_one_long_edge

@@ -475,7 +475,7 @@ def median_cut(hist, ncolors):
 
 
 def _lzw(indices, min_size=8):
-    """GIF LZW (variable code size, clear at 4096). Follows the omggif encoder logic."""
+    """GIF LZW encoder. See THIRD_PARTY_NOTICES.md for omggif attribution."""
     clear = 1 << min_size
     eoi = clear + 1
     out = bytearray()

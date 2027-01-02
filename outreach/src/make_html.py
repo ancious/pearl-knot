@@ -1,4 +1,4 @@
-"""Deliverable 3: outreach/interactive/index.html
+"""Generate the interactive trefoil viewer: outreach/interactive/index.html
 
 Single self-contained HTML file: no CDN, no external files, no build step.
 The coordinates, edges, extra tangencies and crossing data are embedded

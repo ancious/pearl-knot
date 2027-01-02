@@ -1,4 +1,4 @@
-"""Deliverable 1: outreach/visuals/trefoil15_rotate.gif
+"""Render the rotating Maehara-Oshiro trefoil: outreach/visuals/trefoil15_rotate.gif
 
 Exact Maehara-Oshiro 15-pearl trefoil (coordinates read verbatim from
 pearl15_coords.json), 15 balls of diameter 1, orthographic camera tilted

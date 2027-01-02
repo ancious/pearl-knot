@@ -195,7 +195,9 @@ Indeed, fix a large closed \emph{polyhedral} ball $B$ containing the perturbed v
 Extend the vertex displacements to a piecewise linear map $\Phi\colon B\to B$, fixed on $\partial B$, by assigning to each subdivision vertex of an edge the linearly interpolated displacement of that edge, and zero displacement to the remaining vertices.
 It is the displacement $\Delta=\Phi-\operatorname{id}$, not $\Phi$ itself, that is small: for displacements small enough relative to the triangulation, $\Delta$ has Lipschitz constant below one, so for every $t\in[0,1]$ and $u\ne v$,
 \[
-\bigl|(1-t)(u-v)+t(\Phi(u)-\Phi(v))\bigr|\ \ge\ \bigl((1-t)-t\operatorname{Lip}(\Delta)\bigr)|u-v|\ >\ 0 ,
+\bigl|(1-t)(u-v)+t(\Phi(u)-\Phi(v))\bigr|
+=\bigl|(u-v)+t(\Delta(u)-\Delta(v))\bigr|
+\ \ge\ \bigl(1-t\operatorname{Lip}(\Delta)\bigr)|u-v|\ >\ 0 ,
 \]
 and the interpolation $(1-t)\operatorname{id}+t\Phi$ is an isotopy of $B$ rel $\partial B$ through embeddings, which extends to an ambient isotopy (Alexander trick).
 
@@ -223,7 +225,7 @@ Five points in $\R^3$ in general position have, up to scaling, a unique affine d
 For an ear of a pentagon, say $T_i=\conv\{x_{i-1},x_i,x_{i+1}\}$, the only vertex-disjoint edge able to pierce it joins the two remaining vertices.
 Distinct ears determine distinct partitions of the five indices, and a single affine dependence supports a single partition, so at most one ear of the pentagon is pierced.
 An unpierced ear admits a triangle move, reducing to a quadrilateral.
-For a quadrilateral in general position the four vertices are affinely independent, so the ear $\conv\{x_{i-1},x_i,x_{i+1}\}$ and the opposite edge $[x_{i+2},x_{i+3}]$, whose vertex sets are disjoint, cannot meet: an intersection would be an affine dependence.
+For a quadrilateral in general position the four vertices are affinely independent, so the fourth vertex lies off the plane of the ear $\conv\{x_{i-1},x_i,x_{i+1}\}$: both remaining edges are incident with the ear and meet its plane only at the shared vertex, so neither pierces it.
 Both reductions reach a triangle, which is unknotted.
 \end{proof}
 
